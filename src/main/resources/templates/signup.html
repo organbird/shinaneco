@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회원가입 - 신안에코</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+<style>
+/* =========================================
+   1. 기본 설정 & 밝은 에코 테마
+   ========================================= */
+:root {
+	--bg-gradient: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 50%, #e3f2fd 100%);
+	--card-bg: rgba(255, 255, 255, 0.95);
+	--text-main: #1a1a2e;
+	--text-sub: #5c5c6d;
+	--accent-green: #2e7d32;
+	--accent-light-green: #4caf50;
+	--input-bg: #f5f9f7;
+	--input-border: #c8e6c9;
+	--error-color: #e53935;
+	--input-height: 48px;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body, html {
+	min-height: 100%;
+	font-family: 'Noto Sans KR', sans-serif;
+	color: var(--text-main);
+	padding: 50px 20px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	background: var(--bg-gradient);
+}
+
+/* =========================================
+   2. 인증/폼 박스 스타일
+   ========================================= */
+.auth-container {
+	width: 90%;
+	max-width: 700px;
+	padding: 50px;
+	margin: 0 auto 50px auto;
+	background: var(--card-bg);
+	border-radius: 16px;
+	box-shadow: 0 10px 40px var(--shadow-hover);
+	border: 1px solid var(--border-color);
+}
+
+h2 {
+	text-align: center;
+	margin-bottom: 30px;
+	color: var(--accent-green);
+	font-size: 2rem;
+	font-weight: 700;
+	padding-bottom: 10px;
+	border-bottom: 2px solid var(--accent-bg);
+}
+
+.brand-header {
+	text-align: center;
+	color: var(--text-main);
+	margin-bottom: 25px;
+}
+
+.brand-header h1 {
+	font-size: 2rem;
+	color: var(--accent-green);
+	margin-bottom: 5px;
+}
+
+.brand-header p {
+	font-size: 0.9rem;
+	color: var(--text-sub);
+}
+
+/* 폼 그룹 기본 설정 */
+.input-group {
+	display: flex !important;
+	flex-direction: column !important;
+	width: 100% !important;
+	margin-bottom: 25px;
+}
+
+.input-group label {
+	color: var(--text-sub);
+	margin-bottom: 8px;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+/* 입력 필드 스타일 */
+.input-group input,
+.input-group select,
+#otherBankInput {
+	width: 100%;
+	padding: 12px 18px;
+	height: var(--input-height);
+	border-radius: 10px;
+	color: var(--text-main);
+	font-size: 1.1rem;
+	transition: all 0.3s;
+	background: var(--input-bg);
+	border: 1px solid var(--input-border);
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+}
+
+.input-group select option {
+	background-color: var(--white);
+	color: var(--text-main);
+	padding: 10px;
+}
+
+.input-group input:focus, .input-group select:focus {
+	border-color: var(--accent-green);
+	outline: none;
+	background: var(--white);
+	box-shadow: 0 0 10px var(--shadow-accent);
+}
+
+.input-group input[readonly] {
+	background-color: var(--border-light);
+}
+
+/* 다중 입력 행 컨테이너 */
+.input-row-flex {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.email-row {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.email-row input {
+	flex-grow: 1;
+}
+
+/* 버튼 스타일 */
+.btn-check {
+	flex-shrink: 0;
+	padding: 0 15px;
+	height: var(--input-height);
+	line-height: var(--input-height);
+	border-radius: 10px;
+	border: 1px solid var(--accent-green);
+	background: var(--accent-bg);
+	color: var(--accent-green);
+	cursor: pointer;
+	font-size: 0.9rem;
+	font-weight: 600;
+	transition: 0.2s;
+	display: flex;
+	align-items: center;
+}
+
+.btn-check:hover {
+	background: var(--accent-green);
+	color: var(--white);
+}
+
+/* 오류 표시 */
+.input-error {
+	border-color: var(--error-color) !important;
+	box-shadow: 0 0 5px var(--shadow-error);
+}
+
+/* 제출 버튼 */
+.btn-submit {
+	width: 100%;
+	padding: 16px;
+	background: linear-gradient(145deg, var(--accent-light-green), var(--accent-green));
+	color: var(--white);
+	border: none;
+	border-radius: 10px;
+	font-size: 1.2rem;
+	font-weight: bold;
+	margin-top: 35px;
+	cursor: pointer;
+	transition: all 0.3s;
+	box-shadow: 0 4px 15px var(--shadow-accent);
+}
+
+.btn-submit:hover {
+	background: linear-gradient(145deg, var(--accent-mint), var(--success-color));
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px var(--shadow-accent);
+}
+
+/* 하단 링크 */
+.links {
+	margin-top: 20px;
+	text-align: center;
+	font-size: 0.9rem;
+	color: var(--text-sub);
+}
+
+.links a {
+	color: var(--accent-green);
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.links a:hover {
+	text-decoration: underline;
+}
+
+/* 은행 선택 레이아웃 */
+.bank-row {
+	display: flex;
+	gap: 10px;
+	margin-top: 5px;
+}
+
+.bank-row select {
+	flex: 1;
+	height: var(--input-height);
+}
+
+.bank-row input {
+	flex: 2;
+	height: var(--input-height);
+}
+
+/* 주소 검색 */
+.address-row-flex {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	margin-bottom: 10px;
+}
+
+#zipCode, #streetAdr, #addr_detail {
+	height: var(--input-height);
+}
+
+/* 메시지 스타일 */
+#emailMessage, #passwordMatchText {
+	margin-top: 5px;
+	font-size: 0.9em;
+	padding-left: 5px;
+	min-height: 1.2em;
+}
+
+#otherBankInput {
+	margin-top: 10px;
+	height: var(--input-height);
+}
+
+/* 커스텀 메시지 박스 */
+.custom-message-box {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	padding: 25px;
+	background-color: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: 16px;
+	box-shadow: 0 10px 40px var(--shadow-panel);
+	z-index: 2000;
+	display: none;
+	color: var(--text-main);
+	text-align: center;
+	width: 300px;
+}
+
+.custom-message-box button {
+	margin-top: 15px;
+	padding: 10px 25px;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	background: var(--accent-green);
+	color: white;
+	font-weight: 600;
+	transition: 0.2s;
+}
+
+.custom-message-box button:hover {
+	background: var(--accent-green);
+}
+
+/* 프로필 이미지 */
+.profile-image-container {
+	position: relative;
+	width: 120px;
+	height: 120px;
+	border-radius: 50%;
+	overflow: hidden;
+	margin: 0 auto 20px;
+	cursor: pointer;
+	border: 3px solid var(--accent-green);
+	box-shadow: 0 4px 15px var(--shadow-accent);
+}
+
+.profile-image {
+	display: block;
+	object-fit: cover;
+}
+
+.overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(46, 125, 50, 0.7);
+	color: white;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	opacity: 0;
+	transition: opacity 0.3s;
+	font-size: 0.8em;
+	text-align: center;
+	padding: 10px;
+}
+
+.profile-image-container:hover .overlay {
+	opacity: 1;
+}
+
+/* 모바일 대응 */
+@media (max-width: 768px) {
+	.auth-container {
+		width: 95%;
+		padding: 30px;
+	}
+	.email-row, .bank-row, .input-row-flex div {
+		flex-direction: column;
+	}
+	.email-row input, .btn-check {
+		width: 100% !important;
+	}
+}
+</style>
+
+</head>
+
+<body>
+	<div class="auth-container">
+		<div class="brand-header">
+			<h1>신안에코</h1>
+			<p>Clean & Smart Labor Management</p>
+		</div>
+
+		<h2>회원가입</h2>
+		<form id="registerForm">
+			<div class="form-group">
+				<div class="profile-section">
+					<div class="profile-image-container" id="profileImageContainer">
+						<img src="https://placehold.co/120/e8f5e9/2e7d32?text=PROFILE"
+							alt="프로필 이미지" style="width: 100%; height: 100%"
+							class="profile-image" id="profilePreview">
+						<input type="file" id="profileImageUpload" name="profileImage"
+							accept="image/*" style="display: none;">
+						<div class="overlay">클릭하여 이미지 변경</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="input-group">
+				<label for="inputEmail">아이디 (이메일)</label>
+				<div class="email-row">
+					<input type="email" id="inputEmail" name="userId"
+						placeholder="example@email.com" required>
+					<button type="button" id="checkId" class="btn-check">중복확인</button>
+				</div>
+				<div id="emailMessage"></div>
+			</div>
+
+			<div class="input-group">
+				<label for="password">비밀번호</label>
+				<input type="password" id="password" name="password" placeholder="비밀번호 (8자리 이상)" required>
+			</div>
+
+			<div class="input-group">
+				<input type="password" id="passwordConfirm" name="confirm_password" placeholder="비밀번호 재입력" required>
+				<div id="passwordMatchText"></div>
+			</div>
+
+			<div class="input-group">
+				<label for="name">이름</label>
+				<input type="text" id="name" name="name" placeholder="실명 입력" required>
+			</div>
+
+			<div class="input-group">
+				<label for="phone">휴대폰 번호</label>
+				<input type="tel" id="phone" name="phone" placeholder="010-0000-0000">
+			</div>
+
+			<div class="input-group">
+				<label for="dob">생년월일 (Date of Birth)</label>
+				<input type="text" id="dob" name="dob" placeholder="숫자 8자리 입력 (예: 1990-12-25)" maxlength="10" required>
+			</div>
+
+			<div class="input-group">
+				<label for="age">나이 (Age - Auto Calculation)</label>
+				<input type="text" id="age" name="age" placeholder="생년월일을 입력하면 자동 계산됩니다" readonly>
+			</div>
+
+			<div class="input-group">
+				<label for="zipCode">현주소</label>
+				<div class="address-row-flex">
+					<input type="text" id="zipCode" name="zipCode" placeholder="우편번호" readonly>
+					<button type="button" id="buttonPostcodeSearch" class="btn-check">주소검색</button>
+				</div>
+				<input type="text" id="streetAdr" name="addr1" placeholder="기본 주소" readonly style="margin-bottom: 10px;">
+				<input type="text" id="addr_detail" name="addr2" placeholder="상세 주소 (동, 호수 등 입력)">
+			</div>
+
+			<div class="input-group">
+				<label for="bankSelect">계좌 정보 (은행 선택 및 계좌번호)</label>
+				<div class="bank-row">
+					<select id="bankSelect" name="bankName" required>
+						<option value="" disabled selected>--- 은행 선택 ---</option>
+						<option value="국민은행">국민은행</option>
+						<option value="신한은행">신한은행</option>
+						<option value="우리은행">우리은행</option>
+						<option value="하나은행">하나은행</option>
+						<option value="농협">농협</option>
+						<option value="기업은행">기업은행</option>
+						<option value="우체국">우체국</option>
+						<option value="카카오뱅크">카카오뱅크</option>
+						<option value="기타">기타</option>
+					</select>
+					<input type="text" id="inputBanking" name="banking" placeholder="계좌번호 (숫자, 하이픈만 입력)" required>
+				</div>
+				<input type="text" id="otherBankInput" name="customBankName" placeholder="은행 이름 직접 입력" style="display: none;">
+			</div>
+
+			<button type="submit" id="regBtn" class="btn-submit">회원가입</button>
+
+			<div class="links">
+				이미 계정이 있으신가요? <a href="/login">로그인</a>
+			</div>
+		</form>
+	</div>
+
+	<div id="customAlert" class="custom-message-box" style="display: none;">
+		<p id="alertText"></p>
+		<button onclick="document.getElementById('customAlert').style.display='none'">확인</button>
+	</div>
+
+	<script>
+		const rootStyles = getComputedStyle(document.documentElement);
+		const COLORS = {
+			error: rootStyles.getPropertyValue('--error-color').trim(),
+			success: rootStyles.getPropertyValue('--accent-light-green').trim(),
+			warning: rootStyles.getPropertyValue('--warning-color').trim()
+		};
+
+		$.fn.serializeObject = function() {
+			var obj = new Object();
+			var arr = this.serializeArray();
+			arr.forEach(function(data, index) {
+				obj[data.name] = data.value;
+			})
+			return obj;
+		}
+
+		const passwordInput = document.getElementById('password');
+		const passwordConfirmInput = document.getElementById('passwordConfirm');
+		const passwordMatchText = document.getElementById('passwordMatchText');
+
+		function showCustomAlert(message, isError = false) {
+			const alertBox = document.getElementById('customAlert');
+			const alertText = document.getElementById('alertText');
+
+			alertText.textContent = message;
+			if (isError) {
+				alertBox.style.borderColor = COLORS.error;
+				alertBox.querySelector('button').style.backgroundColor = COLORS.error;
+			} else {
+				alertBox.style.borderColor = COLORS.success;
+				alertBox.querySelector('button').style.backgroundColor = COLORS.success;
+			}
+			alertBox.style.display = 'block';
+		}
+
+		let isEmailAvailable = false;
+		let isPasswordAvailable = false;
+		let isDoctor = false;
+
+		let checkEmail = () => {
+			const email = $('#inputEmail').val();
+
+			$.ajax({
+				url: "/api/members/checkId",
+				method: "get",
+				data: {userId: email},
+				success: function(response) {
+					if (!response) {
+						$("#emailMessage").text("이메일이 중복되었습니다.").css({'color': COLORS.error, 'font-weight': 'bold'});
+						isEmailAvailable = false;
+					} else {
+						$("#emailMessage").text("사용 가능한 이메일입니다.").css({'color': COLORS.success, 'font-weight': 'bold'});
+						isEmailAvailable = true;
+					}
+				},
+				error: function(error) {
+					$("#emailMessage").text("통신에러").css({'color': COLORS.error});
+				}
+			});
+		}
+
+		$('#regBtn').on('click', function(e) {
+			e.preventDefault();
+
+			if (!validateEmail()) {
+				showCustomAlert("유효한 이메일 주소를 입력해 주세요.", true);
+				$('#inputEmail').focus();
+				return;
+			}
+
+			if (!isEmailAvailable) {
+				showCustomAlert("아이디 중복체크를 완료해 주세요.", true);
+				$('#checkId').focus();
+				return;
+			}
+
+			const name = $('#name').val();
+			if (name.length == 0) {
+				showCustomAlert("이름 입력은 필수사항입니다.", true);
+				$('#name').focus();
+				return;
+			}
+
+			if (!checkPasswordMatch()) {
+				showCustomAlert("비밀번호는 8자리 이상이어야 하며, 비밀번호 확인과 일치해야 합니다.", true);
+				$('#password').focus();
+				return;
+			}
+
+			if (!isHyphenPhoneNumber($('#phone').val())) {
+				showCustomAlert("휴대전화번호 형식을 확인해 주세요. (010-XXXX-XXXX)", true);
+				$('#phone').focus();
+				return;
+			}
+
+			if ($('#dob').val().length !== 10) {
+				showCustomAlert("생년월일을 YYYY-MM-DD 형식으로 정확히 입력해 주세요.", true);
+				$('#dob').focus();
+				return;
+			}
+
+			const bankName = $('#bankSelect').val();
+			const accountNumber = $('#inputBanking').val();
+			const customBankName = $('#otherBankInput').val();
+
+			if (!bankName || bankName === "") {
+				showCustomAlert("은행을 선택해 주세요.", true);
+				$('#bankSelect').focus();
+				return;
+			}
+
+			if (bankName === '기타' && customBankName.trim() === '') {
+				showCustomAlert("기타 은행을 선택하신 경우 은행 이름을 직접 입력해 주세요.", true);
+				$('#otherBankInput').focus();
+				return;
+			}
+
+			const numericOrHyphenRegex = /^[0-9-]+$/;
+			if (!accountNumber || !numericOrHyphenRegex.test(accountNumber)) {
+				showCustomAlert("유효한 계좌번호를 입력해 주세요 (숫자와 하이픈만 허용).", true);
+				$('#inputBanking').focus();
+				return;
+			}
+
+			const form = document.getElementById('registerForm');
+			const formData = new FormData(form);
+
+			if (formData.get('bankName') === '기타') {
+				formData.set('bankName', formData.get('customBankName'));
+			}
+			formData.delete('customBankName');
+			formData.delete('age');
+			formData.delete('confirm_password');
+
+			$.ajax({
+				url: "/api/members/join",
+				type: "POST",
+				processData: false,
+				contentType: false,
+				data: formData,
+				success: function(savedMember, status, xhr) {
+					if (xhr.status === 201) {
+						showCustomAlert(`회원가입 완료! 회원 이름: ${savedMember.name}`);
+						location.href = "/login";
+					} else {
+						showCustomAlert("회원 생성 실패: " + xhr.status, true);
+					}
+				},
+				error: function(xhr, status, error) {
+					let errorMessage = "회원가입 중 오류가 발생했습니다. (CODE: " + xhr.status + ")";
+					if (xhr.status === 409) {
+						errorMessage = "회원가입 실패: 이미 존재하는 사용자 ID입니다.";
+					} else if (xhr.status === 415) {
+						errorMessage = "요청 타입 오류(415): 파일 전송 설정에 문제가 있습니다.";
+					} else if (xhr.status >= 500) {
+						errorMessage = "서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+					}
+					showCustomAlert(errorMessage, true);
+				}
+			});
+		});
+
+		$('#checkId').on('click', function() {
+			if (emailCheck($('#inputEmail').val())) {
+				checkEmail();
+			} else {
+				$("#emailMessage").text("유효한 이메일 주소를 입력하세요.").css({'color': COLORS.error, 'font-weight': 'bold'});
+			}
+		});
+
+		$("#buttonPostcodeSearch").on("click", function(e) {
+			e.preventDefault();
+			new daum.Postcode({
+				oncomplete: function(data) {
+					$("#zipCode").val(data.zonecode);
+					$("#streetAdr").val(data.roadAddress);
+				}
+			}).open();
+		});
+
+		function isHyphenPhoneNumber(phone) {
+			const regex = /^0\d{1,2}-\d{3,4}-\d{4}$/;
+			return regex.test(phone);
+		}
+
+		function emailCheck(email_address) {
+			email_regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/i;
+			if (!email_regex.test(email_address)) {
+				return false;
+			} else {
+				return true;
+			}
+		}
+
+		function validateEmail() {
+			var email = $('#inputEmail').val();
+			var resultDiv = $('#emailMessage');
+
+			if (emailCheck(email)) {
+				resultDiv.text('유효한 이메일 형식입니다. 중복 확인이 필요합니다.').css({'color': COLORS.warning, 'font-weight': 'normal'});
+				return true;
+			} else {
+				resultDiv.text('유효하지 않은 이메일 주소입니다.').css({'color': COLORS.error, 'font-weight': 'bold'});
+				isEmailAvailable = false;
+				return false;
+			}
+		}
+
+		function checkPasswordMatch() {
+			const password = passwordInput.value;
+			const confirmPassword = passwordConfirmInput.value;
+			const minLength = 8;
+			const maxLength = 20;
+
+			if (password.length < minLength || password.length > maxLength) {
+				passwordMatchText.textContent = `비밀번호는 ${minLength}~${maxLength}자 사이여야 합니다.`;
+				passwordMatchText.style.color = COLORS.error;
+				$('#password').focus();
+				return false;
+			} else {
+				if (password === confirmPassword) {
+					passwordMatchText.textContent = '비밀번호가 일치합니다.';
+					passwordMatchText.style.color = COLORS.success;
+					passwordConfirmInput.classList.remove('input-error');
+					return true;
+				} else {
+					passwordMatchText.textContent = '비밀번호가 일치하지 않습니다.';
+					passwordMatchText.style.color = COLORS.error;
+					passwordConfirmInput.classList.add('input-error');
+					return false;
+				}
+			}
+		}
+		passwordInput.addEventListener('keyup', checkPasswordMatch);
+		passwordConfirmInput.addEventListener('keyup', checkPasswordMatch);
+	</script>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const phoneInput = document.getElementById('phone');
+			const dobInput = document.getElementById('dob');
+			const ageInput = document.getElementById('age');
+			const bankSelect = document.getElementById('bankSelect');
+			const otherBankInput = document.getElementById('otherBankInput');
+			const profileImageContainer = document.getElementById('profileImageContainer');
+			const profileImageUpload = document.getElementById('profileImageUpload');
+			const profilePreview = document.getElementById('profilePreview');
+
+			if (profileImageContainer && profileImageUpload) {
+				profileImageContainer.addEventListener('click', function() {
+					profileImageUpload.click();
+				});
+			}
+
+			if (profileImageUpload && profilePreview) {
+				profileImageUpload.addEventListener('change', function(event) {
+					const file = event.target.files[0];
+					if (file) {
+						const reader = new FileReader();
+						reader.onload = function(e) {
+							profilePreview.src = e.target.result;
+						};
+						reader.readAsDataURL(file);
+					} else {
+						profilePreview.src = "https://placehold.co/120/e8f5e9/2e7d32?text=PROFILE";
+					}
+				});
+			}
+
+			const formatPhoneNumber = (target) => {
+				let value = target.value.replace(/[^0-9]/g, '');
+				if (value.startsWith('02') && value.length > 2) {
+					value = value.replace(/^(\d{2})(\d{3,4})(\d{4})$/, `$1-$2-$3`);
+					if (value.length > 12) value = value.substring(0, 12);
+				} else if (value.length > 3) {
+					value = value.replace(/^(\d{2,3})(\d{3,4})(\d{4})$/, `$1-$2-$3`);
+				}
+				target.value = value;
+			};
+
+			if (phoneInput) {
+				phoneInput.addEventListener('input', (e) => formatPhoneNumber(e.target));
+			}
+
+			const formatBirthDate = (target) => {
+				let value = target.value.replace(/[^0-9]/g, '');
+				if (value.length > 4) {
+					value = value.substring(0, 4) + '-' + value.substring(4);
+				}
+				if (value.length > 7) {
+					value = value.substring(0, 7) + '-' + value.substring(7);
+				}
+				target.value = value;
+				if (value.length === 10) {
+					calculateAge(value);
+				} else {
+					ageInput.value = "";
+				}
+			};
+
+			function calculateAge(dateString) {
+				const today = new Date();
+				const birthDate = new Date(dateString);
+				if (isNaN(birthDate.getTime())) {
+					ageInput.value = "유효하지 않은 날짜";
+					return;
+				}
+				let age = today.getFullYear() - birthDate.getFullYear();
+				const m = today.getMonth() - birthDate.getMonth();
+				if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+					age--;
+				}
+				ageInput.value = age + "세 (Years old)";
+			}
+
+			if (dobInput) {
+				dobInput.addEventListener('input', (e) => formatBirthDate(e.target));
+			}
+
+			if (bankSelect && otherBankInput) {
+				bankSelect.addEventListener('change', function() {
+					if (this.value === '기타') {
+						otherBankInput.style.display = 'block';
+						otherBankInput.setAttribute('required', 'required');
+					} else {
+						otherBankInput.style.display = 'none';
+						otherBankInput.removeAttribute('required');
+						otherBankInput.value = '';
+					}
+				});
+			}
+		});
+	</script>
+</body>
+
+</html>

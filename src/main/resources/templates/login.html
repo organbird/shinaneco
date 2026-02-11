@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - 신안에코</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. CSS 변수 & 기본 설정
+           ========================================= */
+        :root {
+            /* 폰트 */
+            --font-family: 'Noto Sans KR', 'Montserrat', sans-serif;
+
+            /* 글래스모피즘 */
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-bg-solid: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-shadow: rgba(0, 0, 0, 0.4);
+            --glass-highlight: rgba(255, 255, 255, 0.3);
+            --glass-bottom: rgba(255, 255, 255, 0.1);
+
+            /* 텍스트 */
+            --text-white: #ffffff;
+            --text-light: rgba(255, 255, 255, 0.95);
+            --text-sub: rgba(255, 255, 255, 0.9);
+            --text-sub-alt: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --text-shadow-color: rgba(0, 0, 0, 0.2);
+
+            /* 액센트 */
+            --accent-blue: #64b5f6;
+            --accent-cyan: #4dd0e1;
+            --accent-primary: rgba(102, 126, 234, 0.85);
+            --accent-secondary: rgba(118, 75, 162, 0.85);
+
+            /* 오버레이 */
+            --overlay-start: rgba(0, 0, 0, 0.35);
+            --overlay-mid: rgba(0, 0, 0, 0.15);
+            --overlay-end: rgba(0, 0, 0, 0.25);
+
+            /* 입력 필드 */
+            --input-bg: rgba(255, 255, 255, 0.15);
+            --input-border: rgba(255, 255, 255, 0.2);
+            --input-focus: rgba(255, 255, 255, 0.3);
+            --input-focus-border: rgba(255, 255, 255, 0.5);
+            --input-focus-shadow: rgba(255, 255, 255, 0.1);
+
+            /* 버튼 */
+            --btn-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --btn-hover: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            --btn-shadow: rgba(102, 126, 234, 0.4);
+            --btn-hover-shadow: rgba(102, 126, 234, 0.5);
+            --btn-shine: rgba(255, 255, 255, 0.2);
+
+            /* 폴백 배경 */
+            --fallback-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-family);
+            overflow: hidden;
+        }
+
+        /* =========================================
+           2. 마터호른 배경
+           ========================================= */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .background-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%;
+        }
+
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                var(--overlay-start) 0%,
+                var(--overlay-mid) 40%,
+                var(--overlay-end) 100%
+            );
+            z-index: -1;
+        }
+
+        /* =========================================
+           3. 메인 컨테이너
+           ========================================= */
+        .main-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* =========================================
+           4. 듀얼 폼 래퍼 (슬라이딩)
+           ========================================= */
+        .dual-form-wrapper {
+            width: 90%;
+            max-width: 1100px;
+            height: 600px;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                0 25px 50px var(--glass-shadow),
+                inset 0 1px 0 var(--glass-highlight),
+                inset 0 -1px 0 var(--glass-bottom);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================================
+           5. 인포 패널 (슬라이딩)
+           ========================================= */
+        .info-panel {
+            width: 50%;
+            flex-shrink: 0;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(
+                135deg,
+                var(--accent-primary) 0%,
+                var(--accent-secondary) 100%
+            );
+            color: var(--text-white);
+            z-index: 10;
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            transition: transform 0.6s ease-in-out;
+            border-radius: 24px 0 0 24px;
+        }
+
+        .logo-section {
+            text-align: left;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--glass-bg-solid);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-highlight);
+        }
+
+        .logo-icon i {
+            font-size: 28px;
+            color: var(--text-white);
+        }
+
+        .logo-kr {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-white);
+            text-shadow: 0 2px 10px var(--text-shadow-color);
+        }
+
+        .logo-en {
+            font-size: 0.95rem;
+            font-weight: 400;
+            display: block;
+            margin-top: 8px;
+            color: var(--text-sub-alt);
+            letter-spacing: 1px;
+        }
+
+        .welcome-text {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--text-white);
+            text-shadow: 0 2px 10px var(--text-shadow-color);
+        }
+
+        .info-panel-content {
+            margin-top: auto;
+        }
+
+        .eco-message {
+            font-size: 1.05rem;
+            color: var(--text-sub);
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           6. 폼 영역
+           ========================================= */
+        .form-area {
+            width: 100%;
+            height: 100%;
+            display: flex;
+        }
+
+        .form-panel {
+            width: 50%;
+            flex-shrink: 0;
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            color: var(--text-white);
+            background: transparent;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 35px;
+            text-align: center;
+            text-shadow: 0 2px 10px var(--text-shadow-color);
+        }
+
+        /* =========================================
+           7. 입력 필드
+           ========================================= */
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+            transition: color 0.3s;
+            z-index: 1;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 18px 20px 18px 50px;
+            border-radius: 14px;
+            color: var(--text-white);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            outline: none;
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-group input:focus {
+            background: var(--input-focus);
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 20px var(--input-focus-shadow);
+        }
+
+        .input-group input:focus ~ i {
+            color: var(--text-white);
+        }
+
+        /* =========================================
+           8. 버튼 스타일
+           ========================================= */
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: var(--btn-gradient);
+            color: var(--text-white);
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px var(--btn-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--btn-shine),
+                transparent
+            );
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--btn-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px var(--btn-hover-shadow);
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        /* =========================================
+           9. 링크 스타일
+           ========================================= */
+        .links {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 5px 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--text-white);
+            transition: width 0.3s ease;
+        }
+
+        .links a:hover {
+            color: var(--text-white);
+        }
+
+        .links a:hover::after {
+            width: 100%;
+        }
+
+        /* =========================================
+           10. 슬라이딩 구현
+           ========================================= */
+        .dual-form-wrapper.slide-right .info-panel {
+            transform: translateX(100%);
+            border-radius: 0 24px 24px 0;
+        }
+
+        /* =========================================
+           11. 반응형
+           ========================================= */
+        @media (max-width: 900px) {
+            .dual-form-wrapper {
+                flex-direction: column;
+                height: auto;
+                max-height: 90vh;
+            }
+
+            .info-panel {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 40px;
+                border-radius: 24px 24px 0 0;
+            }
+
+            .form-panel {
+                width: 100%;
+                padding: 40px 30px;
+            }
+
+            .dual-form-wrapper.slide-right .info-panel {
+                transform: none;
+                border-radius: 24px 24px 0 0;
+            }
+
+            .welcome-text {
+                font-size: 1.8rem;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+            .links {
+                flex-direction: column;
+                gap: 15px;
+                align-items: center;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 마터호른 배경 이미지 -->
+    <div class="background-container">
+        <img
+            src="/images/moun1.jpg"
+            alt="Matterhorn Mountain"
+            class="background-image"
+        >
+    </div>
+    <div class="background-overlay"></div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="main-container">
+        <div class="dual-form-wrapper" id="authWrapper">
+            <div class="form-area">
+                <!-- 비밀번호 찾기 폼 (왼쪽) -->
+                <div class="form-panel" id="findPwPanel">
+                    <h2>비밀번호 찾기</h2>
+                    <form action="/api/members/find-password" method="POST" id="findPwFormSubmit">
+                        <div class="input-group">
+                            <input type="text" id="findpw-name" name="name" placeholder="이름" required>
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="email" id="findpw-username" name="username" placeholder="이메일" required>
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="tel" id="findpw-phone" name="phone" placeholder="휴대폰 번호 (01012345678)" required>
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-search" style="margin-right: 8px;"></i>비밀번호 찾기
+                        </button>
+                    </form>
+
+                    <div class="links">
+                        <a href="#" onclick="event.preventDefault(); toggleView('login')">
+                            <i class="fas fa-arrow-left" style="margin-right: 5px;"></i>로그인으로 돌아가기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 로그인 폼 (오른쪽) -->
+                <div class="form-panel" id="loginPanel">
+                    <h2>로그인</h2>
+                    <form action="/loginProc" method="POST">
+                        <div class="input-group">
+                            <input type="email" id="login-username" name="username" placeholder="이메일" required>
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="login-password" name="password" placeholder="비밀번호" required>
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>로그인
+                        </button>
+                    </form>
+
+                    <div class="links">
+                        <a href="/signup">회원가입</a>
+                        <a href="#" onclick="event.preventDefault(); toggleView('findpw')">비밀번호 찾기</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 인포 패널 (슬라이딩) -->
+            <div class="info-panel" id="infoPanel">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <span class="logo-kr">신안 에코</span>
+                    <span class="logo-en">SHINAN ECO SYSTEM</span>
+                </div>
+                <div class="info-panel-content">
+                    <div class="welcome-text">환영합니다!</div>
+                    <p class="eco-message">
+                        친환경 인력 관리 시스템<br>
+                        효율적이고 스마트한 업무 환경을 제공합니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const authWrapper = document.getElementById('authWrapper');
+
+        // 뷰 토글 함수 (슬라이딩 구현)
+        function toggleView(mode) {
+            if (mode === 'findpw') {
+                authWrapper.classList.add('slide-right');
+            } else if (mode === 'login') {
+                authWrapper.classList.remove('slide-right');
+            } else if (mode === 'signup') {
+                window.location.href = '/signup';
+            }
+        }
+
+        // 휴대폰 번호 자동 하이픈
+        const phoneInput = document.getElementById('findpw-phone');
+        const formatPhoneNumber = (target) => {
+            let value = target.value.replace(/[^0-9]/g, '');
+            if (value.startsWith('02') && value.length > 2) {
+                value = value.replace(/^(\d{2})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+                if (value.length > 12) value = value.substring(0, 12);
+            } else if (value.length > 3) {
+                value = value.replace(/^(\d{2,3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+            }
+            target.value = value;
+        };
+        if (phoneInput) {
+            phoneInput.addEventListener('input', (e) => formatPhoneNumber(e.target));
+        }
+
+        // 비밀번호 찾기 폼 제출
+        const findPwFormSubmit = document.getElementById('findPwFormSubmit');
+        findPwFormSubmit.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('findpw-name').value;
+            const username = document.getElementById('findpw-username').value;
+            const phone = document.getElementById('findpw-phone').value;
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('username', username);
+            formData.append('phone', phone);
+
+            fetch(findPwFormSubmit.action, {
+                method: findPwFormSubmit.method,
+                body: new URLSearchParams(formData),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            .then(response => {
+                if (response.ok || response.status === 400) {
+                    return response.json();
+                }
+                throw new Error('네트워크 응답이 올바르지 않습니다.');
+            })
+            .then(data => {
+                alert(data.message);
+                if (data.success) {
+                    toggleView('login');
+                }
+            })
+            .catch(error => {
+                console.error('비밀번호 찾기 요청 중 오류 발생:', error);
+                alert('비밀번호 찾기 처리 중 오류가 발생했습니다.');
+            });
+        });
+
+        // 배경 이미지 로드 실패 시 대체 그라데이션
+        document.querySelector('.background-image').addEventListener('error', function() {
+            this.parentElement.style.background = getComputedStyle(document.documentElement).getPropertyValue('--fallback-bg');
+            this.style.display = 'none';
+        });
+    </script>
+</body>
+
+</html>

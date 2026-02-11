@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마이페이지 - 신안에코</title>
+<script src="/js/themeInit.js"></script>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/ecoStyle.css">
+<link rel="stylesheet" href="/css/mypage.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+<script
+	src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="/js/responsive.js" defer></script>
+<script src="/js/themeSelector.js" defer></script>
+<style>
+/* 모달 오버레이 (배경은 기존과 동일) */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.7); /* 어두운 반투명 배경 유지 */
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.3s, visibility 0.3s;
+	backdrop-filter: blur(5px); /* 다크 테마와 일관성을 위해 블러 추가 */
+}
+
+.modal-overlay.visible {
+	visibility: visible;
+	opacity: 1;
+}
+
+/* 모달 컨텐츠 (배경색 변경 및 디자인 통일) */
+.modal-content {
+	/* 배경: 다크 테마의 카드 배경색 (var(--card-bg) 또는 진한 회색) */
+	background: var(--card-bg, #282a36); /* CSS 변수가 없을 경우 대비 */
+	padding: 30px;
+	border-radius: 20px; /* 기존 모달 스타일과 통일 */
+	width: 90%;
+	max-width: 450px; /* 비밀번호 변경 모달에 맞게 조정 */
+	/* 테두리 및 그림자: 골드 악센트 사용 */
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+	
+	/* 폰트 색상: 전체 모달 내의 기본 텍스트 색상을 흰색 계열로 변경 */
+	color: var(--text-main, #FFFFFF); 
+	
+	transform: translateY(-20px);
+	transition: transform 0.3s;
+	animation: dropin 0.3s ease-out; /* 애니메이션 추가 */
+}
+
+.modal-overlay.visible .modal-content {
+	transform: translateY(0);
+}
+
+/* 모달 헤더 */
+.modal-header {
+	/* 구분선: 흰색 투명도 사용 */
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+	padding-bottom: 15px;
+	margin-bottom: 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+/* 모달 헤더 제목 */
+.modal-header h3 {
+	margin: 0;
+	color: var(--text-main, #FFFFFF); /* 글자색 흰색 */
+	font-weight: 700;
+	font-size: 1.5rem;
+}
+
+/* 닫기 버튼 */
+.modal-close {
+	cursor: pointer;
+	font-size: 30px; /* 크기 키움 */
+	color: var(--text-sub, #AAAAAA); /* 색상 회색 계열 */
+	transition: color 0.3s;
+}
+
+.modal-close:hover {
+	color: var(--accent-gold, #D4AF37); /* 호버 시 골드 색상 */
+}
+
+/* --- 커스텀 알림창 CSS (다크 테마 환경에 맞게 버튼만 수정) --- */
+/* 알림창 자체는 정보 전달용이므로 그대로 유지 */
+.custom-message-box {
+	position: fixed;
+	top: 20px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1001;
+	padding: 15px 30px;
+	border-radius: 8px;
+	color: white;
+	text-align: center;
+	/* 배경색은 메시지에 따라 JS에서 동적으로 설정하는 것이 좋습니다 (성공: green, 실패: red) */
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	transition: opacity 0.3s, top 0.3s;
+}
+
+.custom-message-box p {
+	margin: 0 0 10px 0;
+	font-weight: bold;
+}
+
+/* 알림창 내부 버튼 스타일 수정 (테마 통일) */
+.custom-message-box button {
+	background-color: var(--accent-gold, #D4AF37); /* 골드 색상 사용 */
+	color: var(--text-main); /* 버튼 글자색은 검정 */
+	border: none;
+	padding: 8px 20px;
+	border-radius: 8px; /* 버튼 모서리 둥글게 */
+	cursor: pointer;
+	transition: background-color 0.2s;
+	font-weight: 700;
+}
+
+.custom-message-box button:hover {
+	background-color: var(--white); /* 호버 시 밝은 색상 */
+	filter: none;
+}
+</style>
+<script src="/js/responsive.js" defer></script>
+</head>
+
+<body>
+
+	<div class="dashboard-container">
+
+		<aside class="sidebar">
+			<div class="logo-area">SHINAN ECO</div>
+			<ul class="menu-list">
+				<li class="menu-item"><a href="/dashboard" class="menu-link"><i
+						class="fas fa-home menu-icon"></i> 메인홈</a></li>
+				<li class="menu-item"><a href="#" class="menu-link"><i
+						class="fas fa-users"></i> 인력관리</a>
+					<ul class="submenu">
+						<li><a href="/person/list" class="submenu-link">* 인원현황</a></li>
+						<li><a href="/person/add" class="submenu-link">* 인원등록</a></li>
+
+						<li><a href="/attendance/list" class="submenu-link">*
+								근태관리</a></li>
+					</ul></li>
+
+				<li class="menu-item"><a href="/client/list" class="menu-link"><i
+						class="fas fa-building"></i>고객관리</a>
+					<ul class="submenu">
+						<li><a href="/client/list" class="submenu-link"> * 고객현황</a></li>
+						<li><a href="/client/add" class="submenu-link"> * 고객등록</a></li>
+					</ul>
+				</li>
+
+				<li class="menu-item active"><a href="#" class="menu-link"><i
+						class="fas fa-user-cog"></i> 마이페이지</a>
+					<ul class="submenu">
+						<li><a href="#" class="submenu-link active">* 정보수정</a></li>
+					</ul></li>
+			</ul>
+		</aside>
+
+		<main class="main-content">
+			<header class="top-header">
+				<div class="page-title">
+					마이페이지 <span class="page-subtitle">My Account</span>
+				</div>
+				<a href="/logout" class="btn-logout">로그아웃</a>
+			</header>
+			<div class="page-inner">
+				<form class="form-container" id="regEditForm">
+
+					<div class="form-panel">
+						<div class="panel-header">
+							<i class="fas fa-id-card-alt"></i> 기본 계정 정보
+						</div>
+						<input type="hidden" id="oldImgPath" name="oldImgPath" value="">
+						<input type="hidden" id="memberId" name="id"
+							th:value="${session.memberId}">
+						<div class="input-group">
+							<label>프로필 사진</label> <label class="image-upload-box"
+								id="labelImage"
+								onclick="document.getElementById('photoInput').click()">
+								<div class="upload-content">
+									<i class="fas fa-passport upload-icon"></i>
+									<div class="upload-text">
+										프로필 사진을 등록해주세요.<br>(Click to upload)
+									</div>
+								</div> <img id="previewImg" src="">
+							</label> <input type="file" id="photoInput" name="profileImage"
+								style="display: none;" accept="image/*"
+								onchange="previewImage(this)">
+						</div>
+
+						<div class="input-group">
+							<label for="user_name">이름 (회원정보)</label> <input type="text"
+								id="user_name" name="name" class="custom-input" value=""
+								readonly>
+						</div>
+
+						<div class="input-group">
+							<label for="user_id">아이디 (이메일)</label> <input type="email"
+								id="user_id" name="userId" class="custom-input" value=""
+								readonly>
+						</div>
+
+						<div class="input-group">
+							<label for="dob">생년월일 (Date of Birth)</label> <input type="text"
+								id="dob" name="dob" placeholder="YYYY-MM-DD"
+								class="custom-input" maxlength="10" required>
+						</div>
+
+						<div class="input-group">
+							<label for="age">나이 (Age - Auto Calculation)</label> <input
+								type="text" id="age" name="age"
+								placeholder="생년월일을 입력하면 자동 계산됩니다" readonly class="custom-input"
+								style="background-color: rgba(0, 0, 0, 0.2);">
+						</div>
+
+						<div class="input-group">
+							<label>주소 (Address in Korea)</label>
+							<div style="display: flex; gap: 10px; margin-bottom: 10px;">
+								<input type="text" class="custom-input" id="zipCode"
+									name="zipCode" placeholder="우편번호" style="flex: 1;">
+								<button type="button" id="buttonPostcodeSearch"
+									class="btn-check">주소검색</button>
+							</div>
+							<input type="text" class="custom-input" id="addr1" name="addr1"
+								placeholder="기본 주소" style="margin-bottom: 10px;"> <input
+								type="text" class="custom-input" id="addr2" name="addr2"
+								placeholder="상세 주소 (동, 호수)">
+						</div>
+
+					</div>
+
+					<div class="form-panel">
+
+						<div class="panel-header">
+							<i class="fas fa-university"></i> 금융 정보 수정
+						</div>
+
+						<div class="input-group">
+							<label for="bankSelect">계좌 정보 (은행 선택 및 계좌번호)</label>
+							<div class="bank-row">
+								<select id="bankSelect" class="custom-select" name="bankName"
+									required>
+									<option value="" disabled selected>- 은행 선택 -</option>
+									<option value="국민은행">국민은행</option>
+									<option value="신한은행">신한은행</option>
+									<option value="우리은행">우리은행</option>
+									<option value="하나은행">하나은행</option>
+									<option value="농협">농협</option>
+									<option value="기업은행">기업은행</option>
+									<option value="우체국">우체국</option>
+									<option value="카카오뱅크">카카오뱅크</option>
+									<option value="기타">기타</option>
+								</select> <input type="text" class="custom-input" id="inputBanking"
+									name="banking" placeholder="계좌번호 (숫자, 하이픈만 입력)" required>
+							</div>
+							<input type="text" id="otherBankInput" class="custom-input"
+								name="customBankName" placeholder="은행 이름 직접 입력"
+								style="display: none;">
+						</div>
+
+						<div class="panel-header" style="margin-top: 30px;">
+							<i class="fas fa-phone"></i> 연락처 수정
+						</div>
+
+						<div class="input-group">
+							<label for="user_phone">휴대폰 번호</label> <input type="tel"
+								id="user_phone" name="phone" class="custom-input" value="">
+						</div>
+
+						<button type="submit" id="regBtn" class="btn-action-wide">정보
+							수정 완료</button>
+
+						<div class="panel-header" style="margin-top: 30px;">
+							<i class="fas fa-lock"></i> 비밀번호 변경
+						</div>
+						<button type="button" id="btnOpenPasswordModal"
+							class="btn-action-wide">비밀번호 변경하기</button>
+
+						<!-- <div style="flex: 1; margin-top: 30px;"></div>
+						<div class="links">
+							<a href="#" class="btn-withdraw-action"
+								onclick="alert('회원 탈퇴를 진행하시겠습니까?')">회원 탈퇴하기</a>
+						</div> -->
+					</div>
+
+				</form>
+			</div>
+
+		</main>
+	</div>
+
+	<div class="modal-overlay" id="passwordModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3>
+					<i class="fas fa-lock"></i> 비밀번호 변경
+				</h3>
+				<span class="modal-close">&times;</span>
+			</div>
+			<form id="passwordChangeForm" action="/api/members/change-password"
+				method="POST">
+				<div class="input-group">
+					<label for="modal_current_pw">현재 비밀번호</label> <input
+						type="password" id="modal_current_pw" name="current_pw"
+						class="custom-input" required>
+				</div>
+
+				<div class="input-group">
+					<label for="modal_new_pw">새 비밀번호</label> <input type="password"
+						id="modal_new_pw" name="new_pw" class="custom-input"
+						placeholder="8자리 이상 입력" required>
+				</div>
+
+				<div class="input-group">
+					<label for="modal_confirm_new_pw">새 비밀번호 확인</label> <input
+						type="password" id="modal_confirm_new_pw" name="confirm_new_pw"
+						class="custom-input" required>
+				</div>
+
+				<button type="submit" class="btn-action-wide">비밀번호 변경 완료</button>
+			</form>
+		</div>
+	</div>
+
+	<div id="customAlert" class="custom-message-box" style="display: none;">
+		<p id="alertText"></p>
+		<button
+			onclick="document.getElementById('customAlert').style.display='none'">확인</button>
+	</div>
+	<script>
+		// jQuery의 serializeObject 함수 정의 (사용하지 않지만 기존 코드 유지)
+		$.fn.serializeObject = function() {
+			var obj = new Object();
+			var arr = this.serializeArray();
+			arr.forEach(function(data, index) {
+				obj[data.name] = data.value;
+			})
+			return obj;
+		}
+		
+	
+		
+		// alert() 대신 사용할 커스텀 메시지 함수
+		function showCustomAlert(message, isError = false) {
+		    const alertBox = document.getElementById('customAlert');
+		    const alertText = document.getElementById('alertText');
+		    
+		    alertText.textContent = message;
+		    if (isError) {
+		        alertBox.style.backgroundColor = 'rgba(255, 0, 0, 0.8)';
+		        alertBox.querySelector('button').style.backgroundColor = 'var(--error-color)';
+		    } else {
+		        alertBox.style.backgroundColor = 'rgba(0, 123, 255, 0.8)';
+		        alertBox.querySelector('button').style.backgroundColor = 'var(--info-end)';
+		    }
+		    alertBox.style.display = 'block';
+		}
+	        
+	       	
+      	
+		
+
+		
+		// 폼 태그 제출 검토 (AJAX 요청 로직 포함)
+		$('#regBtn').on('click', function(e){        	
+	       	e.preventDefault();
+	       	
+	       	// 3. 전화번호 형식 확인
+	       	if (!isHyphenPhoneNumber($('#user_phone').val())) {
+	               showCustomAlert("휴대전화번호 형식을 확인해 주세요. (010-XXXX-XXXX)", true);
+	               $('#user_phone').focus();
+	               return;
+			}
+			
+			// 4. 생년월일 형식 확인 (YYYY-MM-DD 형식 10자리)
+			if ($('#dob').val().length !== 10) {
+				showCustomAlert("생년월일을 YYYY-MM-DD 형식으로 정확히 입력해 주세요.", true);
+				$('#dob').focus();
+				return;
+			}
+			
+			// 5. [추가] 계좌 정보 확인 (은행 선택 및 계좌번호)
+			const bankName = $('#bankSelect').val();
+			const accountNumber = $('#inputBanking').val();
+			const customBankName = $('#otherBankInput').val(); 
+			
+			if (!bankName || bankName === "") {
+				showCustomAlert("은행을 선택해 주세요.", true);
+				$('#bankSelect').focus();
+				return;
+			}
+			
+			// '기타' 선택 시 커스텀 은행 이름 필수 입력 확인
+			if (bankName === '기타' && customBankName.trim() === '') {
+				showCustomAlert("기타 은행을 선택하신 경우 은행 이름을 직접 입력해 주세요.", true);
+				$('#otherBankInput').focus();
+				return;
+			}
+			
+			// 계좌번호는 숫자 또는 하이픈만 포함하는지 간단히 확인
+			const numericOrHyphenRegex = /^[0-9-]+$/; 
+			if (!accountNumber || !numericOrHyphenRegex.test(accountNumber)) {
+				showCustomAlert("유효한 계좌번호를 입력해 주세요 (숫자와 하이픈만 허용).", true);
+				$('#inputBanking').focus();
+				return;
+			}
+	       	
+	       	
+	       	// 모든 유효성 검사 통과 시
+	       	// =========================================================
+	       	// 6. FormData 구성 및 AJAX 전송 (파일 업로드를 위해 필수)
+	       	// =========================================================
+	       	// FormData 객체 생성: 폼 요소 자체를 전달해야 모든 input 필드와 파일을 포함함	       	
+	       	// 폼 데이터 직렬화 및 서버 전송 (시뮬레이션)
+	       	const form = document.getElementById('regEditForm');        	
+            const formData = new FormData(form);
+            
+	       	// '기타' 선택 시, bankName을 customBankName 값으로 대체
+	       	if (formData.get('bankName') === '기타') {
+	       		formData.set('bankName', formData.get('customBankName'));
+	       	}
+	       	// customBankName 필드는 서버 모델에 없으므로 삭제
+	       	formData.delete('customBankName'); 
+	       	
+	       	// 'dob'와 'age' 필드는 서버 모델에 없는 것 같으므로 임시로 삭제
+	       	formData.delete('age');
+	       	formData.delete('confirm_password');
+	       	
+	       	// showCustomAlert("✅ 모든 유효성 검사 통과. 회원가입 데이터를 서버로 전송합니다.");
+	       	
+	       	$.ajax({
+				url: "/api/members/update",
+				type: "POST",
+				// FormData를 사용할 때 필수 설정
+				processData: false, 
+				contentType: false, // 브라우저가 Content-Type: multipart/form-data; boundary=... 를 자동 설정하게 함
+				data: formData,
+				success: function(savedMember, status, xhr) {
+				  if (xhr.status === 201) {
+				    console.log("생성된 회원:", savedMember);
+				    showCustomAlert(`회원가입 완료! 회원 이름: ${savedMember.name}`);
+				    location.href = "/mypage/mypage";
+				  } else {
+				    showCustomAlert("회원 생성 실패: " + xhr.status, true);
+				  }
+				},
+				error: function(xhr, status, error) {
+				  console.error("에러 발생:", xhr.status, error);
+				  let errorMessage = "회원가입 중 오류가 발생했습니다. (CODE: " + xhr.status + ")";
+
+				  if (xhr.status === 409) {
+				    errorMessage = "회원가입 실패: 이미 존재하는 사용자 ID입니다.";
+				  } else if (xhr.status === 415) {
+				    errorMessage = "요청 타입 오류(415): 파일 전송 설정에 문제가 있습니다. (Content-Type 불일치)";
+				  } else if (xhr.status >= 500) {
+				    errorMessage = "서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+				  }
+				  
+				  showCustomAlert(errorMessage, true);
+				}
+      		});
+		});        
+		
+		
+		
+		// 주소 검색
+		$("#buttonPostcodeSearch").on("click",function (e) {
+	       	e.preventDefault();
+	       	new daum.Postcode({
+	               oncomplete: function(data) {
+	               	// 우편번호
+	                   $("#zipCode").val(data.zonecode);
+	                   // 도로명 주소
+	                   $("#addr1").val(data.roadAddress);
+	               }
+			}).open();      	
+		});
+	       
+		// 전화번호 형식 검사
+		function isHyphenPhoneNumber(phone) {  
+	       	const regex = /^0\d{1,2}-\d{3,4}-\d{4}$/;  
+	       	return regex.test(phone);
+		}
+	</script>
+
+
+	<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const formContainer = document.getElementById('regEditForm');
+            const phoneInput = document.getElementById('user_phone');
+            const bankSelect = document.getElementById('bankSelect'); 
+            const otherBankInput = document.getElementById('otherBankInput');
+            const ageInput = document.getElementById('age');
+            const dobInput = document.getElementById('dob');
+            const previewImg = document.getElementById('previewImg');
+            const oldImgPath = document.getElementById('oldImgPath');
+            
+            // 모달 관련 요소
+            const passwordModal = document.getElementById('passwordModal');
+            const btnOpenPasswordModal = document.getElementById('btnOpenPasswordModal');
+            const modalClose = document.querySelector('.modal-close');
+            const passwordChangeForm = document.getElementById('passwordChangeForm');
+            const modalNewPwInput = document.getElementById('modal_new_pw');
+            const modalConfirmNewPwInput = document.getElementById('modal_confirm_new_pw');
+
+            // --- 모달 관련 로직 ---
+            btnOpenPasswordModal.addEventListener('click', () => {
+                passwordModal.classList.add('visible');
+            });
+
+            modalClose.addEventListener('click', () => {
+                passwordModal.classList.remove('visible');
+                passwordChangeForm.reset(); // 모달 닫을 때 폼 초기화
+            });
+
+            // 모달 외부 클릭 시 닫기
+            passwordModal.addEventListener('click', (e) => {
+                if (e.target === passwordModal) {
+                    passwordModal.classList.remove('visible');
+                    passwordChangeForm.reset();
+                }
+            });
+
+            // 💡 비밀번호 재확인 검증 로직 (모달 내부)
+            function checkPasswordMatchStyle() {
+                const newPw = modalNewPwInput.value;
+                const confirmPw = modalConfirmNewPwInput.value;
+
+                if (confirmPw.length > 0 && newPw !== confirmPw) {
+                    modalConfirmNewPwInput.classList.add('is-error'); 
+                } else {
+                    modalConfirmNewPwInput.classList.remove('is-error');
+                }
+            }
+
+            modalNewPwInput.addEventListener('input', checkPasswordMatchStyle);
+            modalConfirmNewPwInput.addEventListener('input', checkPasswordMatchStyle);
+            
+            // --- 1. AJAX로 초기 데이터 로드 및 폼 채우기 함수 ---
+    	    async function loadProfileData() {
+    	        try {
+    	            const response = await fetch('/api/members/profile'); // API 엔드포인트 수정: /api/user/profile
+    	            
+    	            if (!response.ok) {
+    	                throw new Error('프로필 데이터를 로드하지 못했습니다.');
+    	            }
+
+    	            const member = await response.json();
+    	            
+    	            // 폼 필드에 데이터 삽입
+    	            document.getElementById('user_name').value = member.name || '';
+    	            document.getElementById('user_id').value = member.userId || '';
+    	            document.getElementById('dob').value = member.dob || ''; // YYYY-MM-DD 형식으로 가정
+    	            
+    	            if(member.dob) {
+    	            	calculateAge(member.dob);
+    	            }
+    	            
+    	            // 주소
+    	            document.getElementById('zipCode').value = member.zipCode || '';
+    	            document.getElementById('addr1').value = member.addr1 || '';
+    	            document.getElementById('addr2').value = member.addr2 || '';
+
+    	            // 금융 정보
+    	            if (member.bankName) {
+                        bankSelect.value = member.bankName;
+                        // 기타 은행 처리 로직
+                        if (member.bankName === '기타' && member.customBankName) {
+                            otherBankInput.style.display = 'block';
+                            otherBankInput.value = member.customBankName;
+                        } else if (bankSelect.querySelector(`option[value="${member.bankName}"]`) === null) {
+                            // 등록된 은행 목록에 없으면 '기타'로 표시
+                            bankSelect.value = '기타';
+                            otherBankInput.style.display = 'block';
+                            otherBankInput.value = member.bankName;
+                        }
+                    }
+    	            document.getElementById('inputBanking').value = member.banking || '';
+    	            
+    	            // 연락처
+    	            document.getElementById('user_phone').value = member.phone || '';
+
+    	            // 프로필 이미지 미리보기
+    	            if (member.profileImg) {
+    	                previewImg.src = member.profileImg;
+    	                oldImgPath.src = member.profileImg;
+    	                document.querySelector('.image-upload-box').classList.add('uploaded');
+    	            }
+
+    	        } catch (error) {
+    	            console.error('데이터 로드 오류:', error);
+    	            alert('회원 정보를 불러오는 데 실패했습니다.');
+    	        }
+    	    }
+    	    
+    	    // 페이지 로드 시 데이터 가져오기 실행
+    	    loadProfileData();
+
+            // --- 2. 생년월일/나이 계산 로직 (기존 코드 유지 및 보강) ---
+            const formatBirthDate = (target) => {
+                let value = target.value.replace(/[^0-9]/g, '');
+
+                if (value.length > 4) {
+                    value = value.substring(0, 4) + '-' + value.substring(4);
+                }
+                if (value.length > 7) {
+                    value = value.substring(0, 7) + '-' + value.substring(7);
+                }
+
+                target.value = value;
+
+                if (value.length === 10) {
+                    calculateAge(value);
+                } else {
+                    ageInput.value = ""; 
+                }
+            };
+
+            function calculateAge(dateString) {
+                const today = new Date();
+                const birthDate = new Date(dateString);
+
+                if (isNaN(birthDate.getTime())) {
+                    ageInput.value = "유효하지 않은 날짜";
+                    return;
+                }
+
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const m = today.getMonth() - birthDate.getMonth();
+
+                if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+
+                ageInput.value = age + "세 (Years old)";
+            }
+
+            if (dobInput) {
+                dobInput.addEventListener('input', (e) => formatBirthDate(e.target));
+            }
+            
+         	// ==========================================
+            // 1. 휴대폰 번호 자동 하이픈 (-)
+            // ==========================================
+            const formatPhoneNumber = (target) => {
+                let value = target.value.replace(/[^0-9]/g, '');
+                if (value.startsWith('02') && value.length > 2) {
+                    value = value.replace(/^(\d{2})(\d{3,4})(\d{4})$/, `$1-$2-$3`);
+                    if (value.length > 12) value = value.substring(0, 12);
+                } else if (value.length > 3) {
+                    value = value.replace(/^(\d{2,3})(\d{3,4})(\d{4})$/, `$1-$2-$3`);
+                }
+                target.value = value;
+            };
+
+            if (phoneInput) {
+                phoneInput.addEventListener('input', (e) => formatPhoneNumber(e.target));
+            }
+            
+            // --- 3. 기타 은행 입력 토글 (기존 코드 유지) ---
+            if (bankSelect && otherBankInput) {
+    	        bankSelect.addEventListener('change', function() {
+    	            if (this.value === '기타') {
+    	                otherBankInput.style.display = 'block';
+    	                otherBankInput.setAttribute('required', 'required');
+    	                bankSelect.removeAttribute('required'); // 옵션을 '기타'로 선택했으니 bankName은 여기서 빈 값으로 전송
+    	            } else {
+    	                otherBankInput.style.display = 'none';
+    	                otherBankInput.removeAttribute('required');
+    	                otherBankInput.value = '';
+    	                bankSelect.setAttribute('required', 'required'); 
+    	            }
+    	        });
+    	    }
+            
+         	// 3. 사진 미리보기
+            // onchange="previewImage(this)"는 HTML에 남아있어야 함.
+            window.previewImage = function(input) { // 전역 함수로 등록
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        const box = document.querySelector('.image-upload-box');
+                        const img = document.getElementById('previewImg');
+                        img.src = e.target.result;
+                        box.classList.add('uploaded');
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+            
+            
+            // --- 5. 모달 폼 제출 처리 (비밀번호 변경) ---
+            passwordChangeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                // 비밀번호 유효성 검사
+                if (modalNewPwInput.value !== modalConfirmNewPwInput.value) {
+                    alert('새 비밀번호와 확인 비밀번호가 일치하지 않습니다.');
+                    modalConfirmNewPwInput.focus();
+                    return;
+                }
+                
+                const formData = new FormData(passwordChangeForm);
+                const url = passwordChangeForm.getAttribute('action');
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        alert('비밀번호가 성공적으로 변경되었습니다.');
+                        passwordModal.classList.remove('visible'); // 모달 닫기
+                        passwordChangeForm.reset();
+                    } else {
+                        alert('비밀번호 변경 실패: ' + result.message);
+                    }
+                } catch (error) {
+                    console.error('Password AJAX Error:', error);
+                    alert('네트워크 오류 또는 서버 오류가 발생했습니다.');
+                }
+            });
+        });
+
+    </script>
+</body>
+
+</html>

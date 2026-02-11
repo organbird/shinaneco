@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고객 목록 - 신안에코</title>
+<script src="/js/themeInit.js"></script>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script
+	src="https://cdn.jsdelivr.net/npm/xlsx@0.17.4/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="/css/ecoStyle.css">
+<link rel="stylesheet" href="/css/clientList.css">
+<link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+<script src="/js/responsive.js" defer></script>
+<script src="/js/themeSelector.js" defer></script>
+</head>
+
+<body>
+
+	<div class="dashboard-container">
+
+		<aside class="sidebar">
+			<div class="logo-area">SHINAN ECO</div>
+			<ul class="menu-list">
+				<li class="menu-item"><a href="/dashboard" class="menu-link"><i
+						class="fas fa-home menu-icon"></i> 메인홈</a></li>
+				<li class="menu-item"><a href="/person/list" class="menu-link"><i
+						class="fas fa-users"></i> 인력관리</a>
+					<ul class="submenu">
+						<li><a href="/person/list" class="submenu-link">* 인원현황</a></li>
+						<li><a href="/person/add" class="submenu-link">* 인원등록</a></li>
+
+						<li><a href="/attendance/list" class="submenu-link">*
+								근태관리</a></li>
+					</ul></li>
+
+				<li class="menu-item active"><a href="/client/list"
+					class="menu-link"><i class="fas fa-building"></i>고객관리</a>
+					<ul class="submenu">
+						<li><a href="#" class="submenu-link active"> * 고객현황</a></li>
+						<li><a href="/client/add" class="submenu-link"> * 고객등록</a></li>
+					</ul></li>
+				<li class="menu-item"><a href="/mypage/mypage"
+					class="menu-link"><i class="fas fa-user-cog"></i> 마이페이지</a>
+					<ul class="submenu">
+						<li><a href="/mypage/mypage" class="submenu-link">* 정보수정</a></li>
+					</ul></li>
+			</ul>
+		</aside>
+
+		<main class="main-content">
+			<header class="top-header">
+				<div class="page-title">
+					고객 관리 <span>Client Management</span>
+				</div>
+				<a href="/logout" class="btn-logout">로그아웃</a>
+			</header>
+
+			<div class="page-inner">
+				<div class="list-container">
+					<div class="list-panel">
+						<div class="list-header">
+							<h2>고객 목록 (Client List)</h2>
+							<div class="header-actions">
+								<button type="button" class="btn-info" onclick="downloadExcel()">
+									<i class="fas fa-file-excel"></i> Excel 다운로드
+								</button>
+								<!-- 필터 저장/불러오기 -->
+								<div class="filter-save-group">
+									<select class="custom-select" id="savedFilterSelect" onchange="loadSavedFilter()">
+										<option value="">저장된 필터</option>
+									</select>
+									<button type="button" class="btn-warning btn-icon" onclick="saveCurrentFilter()" title="필터 저장">
+										<i class="fas fa-save"></i>
+									</button>
+									<button type="button" class="btn-danger btn-icon" onclick="deleteCurrentFilter()" title="필터 삭제">
+										<i class="fas fa-trash"></i>
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div class="search-area">
+							<div class="search-row-1">
+								<input type="text" id="searchName" placeholder="🔍 고객명 / 작업명 검색"
+									onkeyup="filterTable()"> <select
+									id="searchPaymentStatus" class="custom-select" onchange="filterTable()">
+									<option value="">입금 상태 전체</option>
+									<option value="paid">입금 완료</option>
+									<option value="unpaid">미입금</option>
+								</select>
+							</div>
+
+							<div class="date-input-group">
+								<input type="date" id="startDate" onchange="filterTable()">
+								<span>~</span> <input type="date" id="endDate"
+									onchange="filterTable()">
+							</div>
+						</div>
+
+						<div class="table-container">
+							<table class="styled-table">
+								<thead>
+									<tr>
+										<th>번호</th>
+										<th>고객/회사명</th>
+										<th>연락처</th>
+										<th>월별이용현황</th>
+										<th>총이용금액</th>
+										<th>미입금현황</th>
+										<th style="width: 150px;">비고</th>
+										<th style="width: 120px;">액션</th>
+									</tr>
+								</thead>
+								<tbody id="clientTableBody">
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+
+	<div id="detailModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 id="modalTitle"></h3>
+				<span class="close-btn" onclick="closeModal()">&times;</span>
+			</div>
+
+			<div class="modal-client-summary" id="modalClientSummary"></div>
+
+			<div class="modal-body">
+				<h4>
+					<i class="fas fa-money-check-alt"></i> 입금 및 이용 내역 상세
+				</h4>
+
+				<div class="usage-table-wrapper">
+					<table class="usage-table">
+						<thead>
+							<tr>
+								<th>날짜</th>
+								<th>작업명</th>
+								<th style="cursor: help;">작업인원 (클릭)</th>
+								<th>총 금액</th>
+								<th>비고</th>
+								<th style="width: 100px;">입금/미입금</th>
+								<th style="width: 120px;">관리</th>
+							</tr>
+						</thead>
+						<tbody id="usageTableBody">
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="modal-footer"></div>
+		</div>
+	</div>
+
+	<div id="workerModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 id="workerModalTitle">작업자 목록</h3>
+				<span class="close-btn" onclick="closeWorkerModal()">&times;</span>
+			</div>
+
+			<div class="modal-body">
+				<p id="workerModalSummary"
+					style="margin-bottom: 20px; color: var(--text-sub);"></p>
+
+				<div class="usage-table-wrapper">
+					<table class="usage-table">
+						<thead>
+							<tr>
+								<th>번호</th>
+								<th>이름</th>
+								<th>전화번호</th>
+							</tr>
+						</thead>
+						<tbody id="workerTableBody">
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="modal-footer"></div>
+		</div>
+	</div>
+
+	<script>
+	// --- 전역 변수 설정 ---
+	let allClients = [];
+	let activeClient = null; // 현재 상세 모달에 열려있는 고객 정보
+	let activeUsageItem = null; // 현재 작업자 모달에 열려있는 이용 내역 항목 (DTO 형식)
+
+	// --- 유틸리티 함수 ---
+	function comma(str) {
+	    return String(str).replace(/(\d)(?=(?:\d{3})+(?!\d))/g, '$1,');
+	}
+
+	// 입금 상태 표시 (DTO 기반으로 수정)
+	function getPaymentStatusBadge(isUnpaid) {
+	    if (isUnpaid > 0) {
+	        return `<span class="table-status-badge status-unpaid">미입금 (${comma(isUnpaid)}원)</span>`;
+	    } else {
+	        return `<span class="table-status-badge status-paid">입금 완료</span>`;
+	    }
+	}
+
+	// --- API 통신 및 데이터 처리 ---
+
+	/**
+	 * 1. 고객 목록 데이터 로드 (필터링 포함)
+	 */
+	async function fetchAllClients(nameFilter, paymentFilter, startDate, endDate) {
+	    const url = `/client/getClientList?search=${nameFilter}&status=${paymentFilter}&startDate=${startDate}&endDate=${endDate}`;
+	    try {
+	        const response = await fetch(url);
+	        if (!response.ok) throw new Error('고객 목록 API 호출 실패: ' + response.statusText);
+	        allClients = await response.json();
+	        return allClients;
+	    } catch (error) {
+	        console.error("고객 목록 로드 오류:", error);
+	        alert("고객 목록을 불러오는 데 실패했습니다.");
+	        return [];
+	    }
+	}
+
+	/**
+	 * 2. 고객 상세 스케줄 내역 로드
+	 */
+	async function fetchScheduleDetails(clientId) {
+	    const url = `/client/${clientId}/details`;
+	    try {
+	        const response = await fetch(url);
+	        if (!response.ok) throw new Error('스케줄 상세 API 호출 실패: ' + response.statusText);
+	        return await response.json();
+	    } catch (error) {
+	        console.error("스케줄 상세 로드 오류:", error);
+	        alert("고객의 이용 내역 상세를 불러오는 데 실패했습니다.");
+	        return [];
+	    }
+	}
+
+
+	// --- 렌더링 함수 (메인 테이블) ---
+	function renderTable(data) {
+	    const tbody = document.getElementById('clientTableBody');
+	    tbody.innerHTML = '';
+
+	    if (!data || data.length === 0) {
+	        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted); padding: 20px;">검색된 고객 데이터가 없습니다.</td></tr>`;
+	        return;
+	    }
+
+	    data.forEach((client, index) => {
+	        const row = tbody.insertRow();
+	        row.setAttribute('data-id', client.id);
+	        
+	        // 월별 이용 현황 표시를 위한 간단한 로직 (Service에서 받은 데이터 사용)
+	        const usageText = client.monthlyUsageCount > 0 
+	                          ? `${client.monthlyUsageCount}회 (${client.lastContractDate.substring(5, 7)}월)` 
+	                          : '내역 없음';
+
+	        row.innerHTML = `
+	            <td>${index + 1}</td>
+	            <td>${client.clientName}</td>
+	            <td>${client.phoneNumber}</td>
+	            <td>${usageText}</td> 
+	            <td>${comma(client.totalAccumulatedCost)} 원</td>
+	            <td>${getPaymentStatusBadge(client.unpaidCost)}</td> 
+	            <td>${(client.details || '-').substring(0, 15)}...</td>
+	            <td>
+	                <button class="btn-detail" onclick="showDetails(${client.id})">상세보기</button>
+	            </td>
+	        `;
+	    });
+	}
+
+	// --- 모달 관련 함수 (1) - 고객 상세 모달 ---
+
+	function closeModal() {
+	    document.getElementById('detailModal').style.display = 'none';
+	}
+
+	/**
+	 * 이용 내역 개별 삭제 (API 연동)
+	 */
+	async function deleteUsageItem(scheduleId, clientId) {
+	    if (!confirm('경고: 이 이용 내역 항목을 영구적으로 삭제하시겠습니까?')) return;
+
+	    try {
+	        const response = await fetch(`/client/schedule/${scheduleId}`, {
+	            method: 'DELETE',
+	        });
+
+	        if (response.status === 404) {
+	             alert('삭제하려는 스케줄을 찾을 수 없습니다.');
+	             return;
+	        }
+	        if (!response.ok) throw new Error('삭제 실패');
+
+	        alert('이용 내역이 삭제되었습니다. 목록을 갱신합니다.');
+	        
+	        // 메인 목록 및 상세 모달 리로드
+	        await init(); 
+	        showDetails(clientId); 
+	    } catch (error) {
+	        console.error("삭제 오류:", error);
+	        alert('삭제에 실패했습니다. 서버 로그를 확인하세요.');
+	    }
+	}
+
+	/**
+	 * 이용 내역 개별 저장 (금액 수정/상태 수정 API 연동)
+	 */
+	async function saveUsageItem(scheduleId, clientId, inputElementId) {
+	    const amountInput = document.getElementById(inputElementId);
+	    if (!amountInput) return;
+
+	    const newAmount = parseInt(String(amountInput.value).replace(/,/g, ''), 10);
+
+	    if (isNaN(newAmount) || newAmount < 0) {
+	        alert("유효하지 않은 금액입니다.");
+	        return;
+	    }
+	    
+	    // 현재 모달에 표시된 스케줄 항목에서 paymentStatus를 찾습니다.
+	    const currentSchedule = activeClient.usageHistory.find(item => item.id === scheduleId);
+	    if (!currentSchedule) {
+	        alert("스케줄 정보를 찾을 수 없습니다.");
+	        return;
+	    }
+
+	    const payload = {
+	        totalCost: newAmount,
+	        paymentStatus: currentSchedule.paymentStatus 
+	    };
+	    
+	    try {
+	        const response = await fetch(`/client/schedule/${scheduleId}`, {
+	            method: 'PUT',
+	            headers: { 'Content-Type': 'application/json' },
+	            body: JSON.stringify(payload)
+	        });
+
+	        if (!response.ok) throw new Error('업데이트 실패');
+	        
+	        // 메인 목록 및 상세 모달 리로드
+	        await init(); 
+	        showDetails(clientId);
+	        alert(`이용 내역 금액이 ${comma(newAmount)}원으로 수정되었습니다.`);
+	    } catch (error) {
+	        console.error("저장 오류:", error);
+	        alert('저장에 실패했습니다. 서버 로그를 확인하세요.');
+	    }
+	}
+
+	/**
+	 * 입금 상태 토글 및 리렌더링 (API 연동)
+	 */
+	async function togglePaymentStatus(scheduleId, clientId, currentStatus, totalCost) {
+	    const newStatus = currentStatus === 'paid' ? 'unpaid' : 'paid';
+
+	    if (!confirm(`상태를 [${newStatus === 'paid' ? '입금 완료' : '미입금'}]으로 변경하시겠습니까?`)) return;
+	    
+	    const payload = {
+	        totalCost: totalCost, // 기존 금액 유지
+	        paymentStatus: newStatus
+	    };
+
+	    try {
+	        const response = await fetch(`/client/schedule/${scheduleId}`, {
+	            method: 'PUT',
+	            headers: { 'Content-Type': 'application/json' },
+	            body: JSON.stringify(payload)
+	        });
+
+	        if (!response.ok) throw new Error('상태 업데이트 실패');
+	        
+	        // 메인 목록 및 상세 모달 리로드
+	        await init(); 
+	        showDetails(clientId);
+	    } catch (error) {
+	        console.error("상태 변경 오류:", error);
+	        alert('상태 변경에 실패했습니다. 서버 로그를 확인하세요.');
+	    }
+	}
+
+	/**
+	 * 이용 내역 테이블 렌더링 (DTO 기반으로 수정)
+	 */
+	function renderUsageTable(clientId, usageHistory, tbody) {
+	    tbody.innerHTML = '';
+	    
+	    // activeClient 객체에 usageHistory를 저장하여 saveUsageItem 등에서 사용 가능하게 함
+	    activeClient.usageHistory = usageHistory; 
+
+	    if (!usageHistory || usageHistory.length === 0) {
+	        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);">이용 및 입금 내역이 없습니다.</td></tr>`;
+	        return;
+	    }
+
+	    usageHistory.forEach((item, index) => {
+	        const payClass = item.paymentStatus === 'paid' ? 'paid' : 'unpaid';
+	        const paySymbol = item.paymentStatus === 'paid' ? '●' : '◎';
+	        const inputId = `amount-${item.id}`; // Schedule ID를 고유 ID로 사용
+	        
+	        // --- 1. JSON 안전 인코딩 ---
+	        const workersJsonString = JSON.stringify(item.workers);
+	        // JSON 문자열의 큰따옴표를 HTML 엔티티인 &quot;로 변환하여 HTML 속성 내 따옴표 충돌 방지
+	        const safeWorkersJson = workersJsonString.replace(/"/g, '&quot;'); 
+	        // -------------------------
+
+	        const workersCellContent = `<span style="cursor: pointer; color: ${item.workerCount > 0 ? 'var(--text-main)' : 'var(--text-sub)'}; font-weight: bold;" 
+	                                            onclick="showWorkerListModal(${item.id}, '${safeWorkersJson}')">
+	                                            ${item.workerCount}명 <i class="fas fa-search-plus"></i>
+	                                    </span>`;
+
+	        const amountInput = `
+	            <input type="number" id="${inputId}" class="amount-input" 
+	                   value="${item.totalCost}" 
+	                   min="0"
+	                   style="text-align:right;"> 원
+	        `;
+
+	        const actionButtons = `
+	            <div class="usage-action-group">
+	                <button class="btn-usage-action delete" onclick="deleteUsageItem(${item.id}, ${clientId})">삭제</button>
+	                <button class="btn-usage-action save" onclick="saveUsageItem(${item.id}, ${clientId}, '${inputId}')">저장</button>
+	            </div>
+	        `;
+
+	        const row = tbody.insertRow();
+	        row.innerHTML = `
+	            <td>${item.date}</td>
+	            <td>${item.workType || '미지정'}</td>
+	            <td>${workersCellContent}</td>
+	            <td style="text-align:right;">${amountInput}</td>
+	            <td>${item.note || '-'}</td>
+	            <td>
+	                <button class="btn-pay-toggle ${payClass}" onclick="togglePaymentStatus(${item.id}, ${clientId}, '${item.paymentStatus}', ${item.totalCost})">
+	                    ${paySymbol} ${item.paymentStatus === 'paid' ? '입금' : '미입금'}
+	                </button>
+	            </td>
+	            <td>${actionButtons}</td> `;
+	    });
+	}
+
+	/**
+	 * 고객 상세 모달 표시 (API 연동)
+	 */
+	async function showDetails(clientId) {
+	    const client = allClients.find(c => c.id === clientId);
+	    if (!client) {
+	        alert("고객 정보를 찾을 수 없습니다.");
+	        return;
+	    }
+
+	    activeClient = client; // 전역 변수에 현재 고객 정보 저장
+
+	    try {
+	        const usageHistory = await fetchScheduleDetails(clientId);
+	        
+	        document.getElementById('modalTitle').textContent = `${client.clientName} 고객 상세 정보`;
+	        document.getElementById('detailModal').dataset.clientId = clientId;
+	        
+	        // 모달 요약 정보 업데이트
+	        document.getElementById('modalClientSummary').innerHTML = `
+	            <div>
+	                <strong>연락처:</strong> ${client.phoneNumber} 
+	                | <strong>총 누적 금액:</strong> ${comma(client.totalAccumulatedCost)}원 
+	                | <strong>미입금 총액:</strong> <span style="color: ${client.unpaidCost > 0 ? 'var(--error-color)' : 'var(--text-main)'}">${comma(client.unpaidCost)}원</span>
+	            </div>
+	        `;
+
+	        // 이용 내역 테이블 렌더링
+	        renderUsageTable(clientId, usageHistory, document.getElementById('usageTableBody'));
+
+	        document.getElementById('detailModal').style.display = 'block';
+
+	    } catch (e) {
+	        alert('상세 정보를 로드하는 데 실패했습니다.');
+	        console.error(e);
+	    }
+	}
+
+	// --- 모달 관련 함수 (2) - 작업자 목록 모달 (이름/전화번호만) ---
+
+	function closeWorkerModal() {
+	    document.getElementById('workerModal').style.display = 'none';
+	}
+
+	// 작업자 테이블 렌더링 함수 (WorkerInfo DTO 기반)
+	function renderWorkerTable(workerList, tbody) {
+	    tbody.innerHTML = '';
+	    if (!workerList || workerList.length === 0) {
+	        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--text-muted);">등록된 작업자 정보가 없습니다.</td></tr>`;
+	        return;
+	    }
+
+	    workerList.forEach((worker, index) => {
+	        const row = tbody.insertRow();
+	        row.innerHTML = `
+	            <td>${index + 1}</td>
+	            <td>${worker.name}</td>
+	            <td>${worker.phoneNumber || '-'}</td> `;
+	    });
+	}
+
+	/**
+	 * 작업자 목록 모달 표시 (JSON 디코딩 로직 포함)
+	 */
+	function showWorkerListModal(scheduleId, safeWorkersJson) {
+	    let workerList = [];
+	    try {
+	        // --- 1. 안전 디코딩 및 파싱 ---
+	        // &quot;를 큰따옴표(")로 변환 후, JSON.parse 수행 (SyntaxError 해결)
+	        const unescapedString = safeWorkersJson.replace(/&quot;/g, '"');
+	        workerList = JSON.parse(unescapedString);
+	        // ------------------------------
+	        
+	        // 현재 스케줄 항목 정보 찾기 (UI 업데이트용)
+	        const currentSchedule = activeClient.usageHistory.find(item => item.id === scheduleId);
+	        
+	        activeUsageItem = currentSchedule; // 현재 이용 내역 항목 저장
+
+	        document.getElementById('workerModalTitle').textContent = `[${activeClient.clientName}] 작업자 목록`;
+	        
+	        document.getElementById('workerModalSummary').innerHTML =
+	            `<strong>작업일:</strong> ${currentSchedule ? currentSchedule.date : 'N/A'} 
+	             | <strong>작업명:</strong> ${currentSchedule ? currentSchedule.workType : 'N/A'} 
+	             | <strong>총 인원:</strong> ${workerList.length}명`;
+
+	        // 작업자 리스트 테이블 렌더링
+	        renderWorkerTable(workerList, document.getElementById('workerTableBody'));
+
+	        document.getElementById('workerModal').style.display = 'block';
+	    } catch (e) {
+	        console.error("작업자 모달 오류:", e);
+	        alert("작업자 정보를 표시하는 중 오류가 발생했습니다.");
+	    }
+	}
+
+
+	// --- 검색/필터 함수 (API 연동) ---
+	async function filterTable() {
+	    const nameFilter = document.getElementById('searchName').value;
+	    const paymentFilter = document.getElementById('searchPaymentStatus').value;
+	    const startDate = document.getElementById('startDate').value;
+	    const endDate = document.getElementById('endDate').value;
+
+	    const filteredData = await fetchAllClients(nameFilter, paymentFilter, startDate, endDate);
+	    renderTable(filteredData);
+	}
+
+	// --- 엑셀 다운로드 함수 (고객 목록) (API 데이터 사용) ---
+	function downloadExcel() {
+	    if (allClients.length === 0) {
+	        alert('다운로드할 고객 데이터가 없습니다.');
+	        return;
+	    }
+	    
+	    const exportData = allClients.map(c => ({
+	        '고객명/회사명': c.clientName,
+	        '연락처': c.phoneNumber,
+	        '총 이용 횟수': c.monthlyUsageCount, 
+	        '총 금액 (원)': c.totalAccumulatedCost,
+	        '최근 계약일': c.lastContractDate,
+	        '미입금 총액 (원)': c.unpaidCost,
+	        '비고': c.details
+	    }));
+
+	    const wb = XLSX.utils.book_new();
+	    const ws = XLSX.utils.json_to_sheet(exportData);
+	    XLSX.utils.book_append_sheet(wb, ws, "고객_목록");
+
+	    const date = new Date().toISOString().slice(0, 10);
+	    XLSX.writeFile(wb, `신안에코_고객목록_${date}.xlsx`);
+
+	    alert('고객 목록 Excel 파일 다운로드를 시작합니다.');
+	}
+
+
+	// 초기 로드 함수 (API 연동)
+	async function init() {
+	    // 2025-12-11
+	    const today = new Date().toISOString().split('T')[0];
+	    const startDate = '2025-01-01'; // 임의의 시작일
+	    
+	    // 초기 필터 UI 설정 (사용자 입력 초기값 설정)
+	    document.getElementById('startDate').value = startDate; 
+	    document.getElementById('endDate').value = today;
+
+	    // 초기 데이터 로드 및 렌더링 (필터 없이 전체 조회)
+	    const initialData = await fetchAllClients("", "", startDate, today);
+	    renderTable(initialData);
+	}
+
+
+	// --- 초기 실행 및 이벤트 핸들러 설정 ---
+	(function() {
+	    init();
+	    loadSavedFilters();
+
+	    // 모달 닫기 이벤트 핸들러 (외부 클릭)
+	    window.onclick = function (event) {
+	        const detailModal = document.getElementById('detailModal');
+	        const workerModal = document.getElementById('workerModal');
+	        if (event.target === detailModal) {
+	            closeModal();
+	        }
+	        if (event.target === workerModal) {
+	            closeWorkerModal();
+	        }
+	    }
+	})();
+
+	// ========================================================
+	// 필터 저장/불러오기 기능
+	// ========================================================
+	let savedFilters = [];
+
+	async function loadSavedFilters() {
+		try {
+			const response = await fetch('/api/filters?filterType=CLIENT');
+			if (response.ok) {
+				savedFilters = await response.json();
+				renderSavedFilterOptions();
+			}
+		} catch (error) {
+			console.error('Failed to load saved filters:', error);
+		}
+	}
+
+	function renderSavedFilterOptions() {
+		const select = document.getElementById('savedFilterSelect');
+		select.innerHTML = '<option value="">저장된 필터</option>';
+		savedFilters.forEach(filter => {
+			const option = document.createElement('option');
+			option.value = filter.id;
+			option.textContent = filter.filterName;
+			select.appendChild(option);
+		});
+	}
+
+	async function saveCurrentFilter() {
+		const filterName = prompt('필터 이름을 입력하세요:');
+		if (!filterName || filterName.trim() === '') return;
+
+		const filterData = {
+			searchName: document.getElementById('searchName').value,
+			paymentStatus: document.getElementById('searchPaymentStatus').value,
+			startDate: document.getElementById('startDate').value,
+			endDate: document.getElementById('endDate').value
+		};
+
+		try {
+			const response = await fetch('/api/filters', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					filterName: filterName.trim(),
+					filterType: 'CLIENT',
+					filterJson: JSON.stringify(filterData)
+				})
+			});
+
+			if (response.ok) {
+				alert('필터가 저장되었습니다.');
+				loadSavedFilters();
+			} else {
+				alert('필터 저장에 실패했습니다.');
+			}
+		} catch (error) {
+			console.error('Failed to save filter:', error);
+			alert('필터 저장에 실패했습니다.');
+		}
+	}
+
+	function loadSavedFilter() {
+		const select = document.getElementById('savedFilterSelect');
+		const filterId = select.value;
+		if (!filterId) return;
+
+		const filter = savedFilters.find(f => f.id == filterId);
+		if (!filter) return;
+
+		try {
+			const filterData = JSON.parse(filter.filterJson);
+			document.getElementById('searchName').value = filterData.searchName || '';
+			document.getElementById('searchPaymentStatus').value = filterData.paymentStatus || '';
+			document.getElementById('startDate').value = filterData.startDate || '';
+			document.getElementById('endDate').value = filterData.endDate || '';
+			filterTable();
+		} catch (error) {
+			console.error('Failed to apply filter:', error);
+		}
+	}
+
+	async function deleteCurrentFilter() {
+		const select = document.getElementById('savedFilterSelect');
+		const filterId = select.value;
+		if (!filterId) {
+			alert('삭제할 필터를 선택하세요.');
+			return;
+		}
+
+		if (!confirm('선택한 필터를 삭제하시겠습니까?')) return;
+
+		try {
+			const response = await fetch('/api/filters/' + filterId, { method: 'DELETE' });
+			if (response.ok) {
+				alert('필터가 삭제되었습니다.');
+				loadSavedFilters();
+			} else {
+				alert('필터 삭제에 실패했습니다.');
+			}
+		} catch (error) {
+			console.error('Failed to delete filter:', error);
+			alert('필터 삭제에 실패했습니다.');
+		}
+	}
+
+    </script>
+</body>
+
+</html>

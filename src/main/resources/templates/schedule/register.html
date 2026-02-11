@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHINAN ECO - 일정 등록</title>
+<script src="/js/themeInit.js"></script>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+<link rel="stylesheet" href="/css/ecoStyle.css">
+<link rel="stylesheet" href="/css/scheduleAdd.css">
+<script src="/js/responsive.js" defer></script>
+<script src="/js/themeSelector.js" defer></script>
+</head>
+<body>
+
+	<div class="dashboard-container">
+		<aside class="sidebar">
+			<div class="logo-area">SHINAN ECO</div>
+			<ul class="menu-list">
+				<li class="menu-item"><a href="/dashboard" class="menu-link"><i
+						class="fas fa-home menu-icon"></i> 메인홈</a></li>
+				<li class="menu-item"><a href="/person/list" class="menu-link"><i
+						class="fas fa-users"></i> 인력관리</a>
+					<ul class="submenu">
+						<li><a href="/person/list" class="submenu-link">* 인원현황</a></li>
+						<li><a href="/person/add" class="submenu-link">* 인원등록</a></li>
+
+						<li><a href="/attendance/list" class="submenu-link">*
+								근태관리</a></li>
+					</ul></li>
+
+				<li class="menu-item"><a href="/client/list" class="menu-link"><i
+						class="fas fa-building"></i>고객관리</a>
+					<ul class="submenu">
+						<li><a href="/client/list" class="submenu-link"> * 고객현황</a></li>
+						<li><a href="/client/add" class="submenu-link"> * 고객등록</a></li>
+					</ul></li>
+				<li class="menu-item active"><a href="#" class="menu-link"><i
+						class="fas fa-building"></i>일정관리</a>
+					<ul class="submenu">
+						<li><a href="#" class="submenu-link active">* 일정관리</a></li>
+					</ul></li>
+				<li class="menu-item"><a href="/mypage/mypage"
+					class="menu-link"><i class="fas fa-user-cog"></i> 마이페이지</a>
+					<ul class="submenu">
+						<li><a href="/mypage/mypage" class="submenu-link">* 정보수정</a></li>
+					</ul></li>
+			</ul>
+		</aside>
+
+		<main class="main-content">
+			<header class="top-header">
+				<div class="page-title">
+					<h1>
+						일정 등록 <span>Schedule Registration</span>
+					</h1>
+				</div>
+				<a href="#" class="btn-logout">로그아웃</a>
+			</header>
+
+			<div class="page-inner">
+				<form class="form-container" onsubmit="submitForm(event)">
+
+					<div class="form-panel">
+						<div class="panel-title">
+							<i class="fas fa-info-circle"></i> 기본 작업 정보
+						</div>
+
+						<div class="input-group">
+							<label>날짜 (Date)</label>
+							<div class="date-wrapper">
+								<input type="text" id="regDateText" placeholder="YYYY-MM-DD"
+									maxlength="10" required> <i class="fas fa-calendar-alt"></i>
+								<input type="date" id="regDatePicker"
+									onchange="syncDateFromPicker(this)">
+							</div>
+						</div>
+
+						<div class="input-group">
+							<label class="input-label">고객명 (Client)</label> <input
+								type="text" id="regClient"
+								class="custom-input input-with-search-icon" placeholder="고객명 검색"
+								required readonly> <input type="hidden"
+								id="regClientPhone"> <input type="hidden"
+								id="regClientNo">
+							<div class="search-icon-area" onclick="showClientSearchModal()">
+								<i class="fas fa-search"></i>
+							</div>
+						</div>
+
+						<div class="input-group">
+							<label class="input-label">작업 주소 (Address)</label> <input
+								type="text" id="regAddress"
+								class="custom-input input-with-search-icon"
+								placeholder="상세 작업 주소 선택" required readonly>
+							<div class="search-icon-area" onclick="showAddressSearchModal()">
+								<i class="fas fa-search"></i>
+							</div>
+						</div>
+
+						<div class="input-group">
+							<label>작업 시간 (Work Time)</label>
+							<div class="time-control-box">
+								<div class="time-row">
+									<button type="button" class="btn-time"
+										onclick="adjustTime('start', -1)">-</button>
+									<span id="displayStart" class="time-display">08:00</span>
+									<button type="button" class="btn-time"
+										onclick="adjustTime('start', 1)">+</button>
+								</div>
+								<div
+									style="text-align: center; color: var(--text-muted); margin: 5px 0; font-size: 1.2rem;">~</div>
+								<div class="time-row">
+									<button type="button" class="btn-time"
+										onclick="adjustTime('end', -1)">-</button>
+									<span id="displayEnd" class="time-display">17:00</span>
+									<button type="button" class="btn-time"
+										onclick="adjustTime('end', 1)">+</button>
+								</div>
+								<div id="totalTimeDisplay">총 9시간 예상</div>
+							</div>
+						</div>
+
+						<div class="input-group">
+							<label>작업 형태 (Work Type)</label> <input type="text" id="workType"
+								placeholder="예: 양파 작업, 마늘 파종 등">
+						</div>
+
+						<div class="input-group">
+							<label>비고 (Note)</label>
+							<textarea id="regNote" rows="3" placeholder="특이사항 입력"></textarea>
+						</div>
+					</div>
+
+					<div class="form-panel">
+						<div class="panel-title">
+							<i class="fas fa-users-cog"></i> 인력 및 비용 산출
+						</div>
+
+						<div class="input-group">
+							<label>작업 인원 선택</label>
+							<button type="button" class="btn-gold" style="width: 100%;"
+								onclick="openAssignModal()">직원 배정 팝업 열기</button>
+							<div
+								style="background: rgba(212, 175, 55, 0.1); padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.95rem;">
+								<span>배정된 직원: <b id="totalCnt">0</b>명
+								</span> <span>합계: <b id="totalPrice">0원</b></span>
+							</div>
+						</div>
+
+						<div class="summary-list-area">
+							<table class="summary-table">
+								<thead>
+									<tr>
+										<th>번호</th>
+										<th>국적</th>
+										<th>성별</th>
+										<th>이름</th>
+										<th>연락처</th>
+										<th>숙소</th>
+									</tr>
+								</thead>
+								<tbody id="assignedSummaryBody">
+									<tr>
+										<td colspan="6"
+											style="text-align: center; padding: 30px; color: var(--text-muted);">
+											배정된 직원이 없습니다.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="input-group">
+							<label>비용 계산 (Cost Calculation)</label>
+							<div class="cost-grid">
+								<div class="cost-box">
+									<span class="cost-label">남자 (<span><span
+											id="countMale">0</span>명</span>)
+									</span> <input type="text" id="priceMale" class="price-input"
+										value="140,000"
+										onkeyup="inputNumberFormat(this); calculateCost();">
+								</div>
+								<div class="cost-box">
+									<span class="cost-label">여자 (<span><span
+											id="countFemale">0</span>명</span>)
+									</span> <input type="text" id="priceFemale" class="price-input"
+										value="130,000"
+										onkeyup="inputNumberFormat(this); calculateCost();">
+								</div>
+							</div>
+							<div
+								style="text-align: right; margin-bottom: 10px; color: var(--text-muted); font-size: 1.1rem;">
+								총 청구 금액</div>
+							<div class="total-cost-display" id="totalCostFinalDisplay">0원</div>
+						</div>
+
+						<div class="payment-status-group">
+							<input type="hidden" id="paymentStatus" value="unpaid">
+							<button type="button" class="btn-pay-status active"
+								data-value="unpaid" onclick="setPaymentStatus('unpaid')">미입금</button>
+							<button type="button" class="btn-pay-status" data-value="paid"
+								onclick="setPaymentStatus('paid')">입금완료</button>
+						</div>
+
+						<div class="action-bar">
+							<button type="button" class="btn-action btn-cancel"
+								onclick="location.href='../../index.html'">취소</button>
+							<button type="submit" class="btn-action btn-save">일정 저장</button>
+						</div>
+					</div>
+
+				</form>
+			</div>
+		</main>
+	</div>
+
+	<div id="clientSearchModal" class="modal-overlay">
+		<div class="modal-window">
+			<div class="modal-header">
+				<div class="modal-title">
+					<i class="fas fa-user-tag"></i> 고객 검색 및 선택
+				</div>
+				<button class="modal-close"
+					onclick="closeModal('clientSearchModal')">×</button>
+			</div>
+			<div class="modal-body">
+				<div class="input-group" style="margin-bottom: 0;">
+					<input type="text" id="clientSearchInput" class="custom-input"
+						placeholder="🔍 고객명 또는 연락처 검색" onkeyup="filterClientList()">
+				</div>
+				<div class="search-list-container">
+					<div id="clientList">
+						<div style="color: var(--text-muted); padding: 15px;">검색어를 입력하시면 고객 목록이
+							표시됩니다.</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="addressSearchModal" class="modal-overlay">
+		<div class="modal-window">
+			<div class="modal-header">
+				<div class="modal-title">
+					<i class="fas fa-map-marker-alt"></i> 작업 주소 선택
+				</div>
+				<button class="modal-close"
+					onclick="closeModal('addressSearchModal')">×</button>
+			</div>
+			<div class="modal-body">
+				<div class="input-group" style="margin-bottom: 0;">
+					<input type="text" id="addressSearchInput" class="custom-input"
+						placeholder="🔍 주소 검색" onkeyup="filterAddressList()">
+				</div>
+				<div class="search-list-container">
+					<div id="addressList"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="assignModal" class="modal-overlay">
+		<div class="modal-window">
+			<div class="modal-header">
+				<div class="modal-title">신안에코 직원 배정 관리</div>
+				<button class="modal-close" onclick="closeAssignModal()">&times;</button>
+			</div>
+			<div class="modal-body">
+				<input type="text" id="modalSearch" class="modal-search"
+					placeholder="🔍 직원 이름 또는 국적을 검색하세요..." onkeyup="filterWorkerList()">
+				<div class="assign-container">
+					<div class="assign-box">
+						<div class="box-header">대기 명단 (전체 리스트)</div>
+						<div class="worker-list-scroll">
+							<table class="worker-list-table">
+								<tbody id="waitTableBody"></tbody>
+							</table>
+						</div>
+					</div>
+
+					<div
+						style="display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+						<button class="btn-move" type="button"
+							onclick="moveWorker('assign')">
+							<i class="fas fa-chevron-right"></i>
+						</button>
+						<button class="btn-move" type="button"
+							onclick="moveWorker('remove')">
+							<i class="fas fa-chevron-left"></i>
+						</button>
+					</div>
+
+					<div class="assign-box">
+						<div class="box-header">배정 명단 (선택된 직원)</div>
+						<div class="worker-list-scroll">
+							<table class="worker-list-table">
+								<tbody id="doneTableBody">
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<button class="btn-gold" type="button"
+					style="width: 100%; border-radius: 12px; margin-top: 10px;"
+					onclick="applyAssignment()">배정 완료 및 저장</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+    // 현재 시간 상태 변수 (분 단위는 조정하지 않으므로 시간만 관리)
+    let startTimeHour = 8;
+    let endTimeHour = 17;
+    let allWorkers = []; // 전체 직원 데이터
+    let assignedWorkers = []; // 배정된 직원 목록 (Worker 객체)
+    // ⚠️ 고객 정보 데이터베이스 (API로 대체됨)
+    // const clientDB = []; // 이제 API를 사용하므로 이 변수는 사용하지 않음
+
+    // =========================================
+    // 1. 초기 설정 및 유틸리티
+    // =========================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // 날짜 필드 초기화 (오늘 날짜)
+        const today = new Date().toISOString().substring(0, 10);
+        document.getElementById('regDatePicker').value = today;
+        document.getElementById('regDateText').value = today;
+        
+        // 초기 시간 표시
+        updateTimeDisplay();
+        
+        // 초기 비용 계산
+        calculateCost();
+    });
+
+    // 날짜 Picker와 Text 필드 동기화
+    function syncDateFromPicker(picker) {
+        document.getElementById('regDateText').value = picker.value;
+    }
+
+    // 숫자 포맷팅 (예: 140000 -> 140,000)
+    function inputNumberFormat(input) {
+        const num = input.value.replace(/[^0-9]/g, '');
+        input.value = num.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    
+    // 콤마 제거 유틸리티 함수 (submitForm에서 필요)
+    function uncomma(str) {
+        return String(str).replace(/[^\d]/g, "");
+    }
+
+
+    // =========================================
+    // 2. 시간 조정 로직
+    // =========================================
+
+    function updateTimeDisplay() {
+        const formatTime = (hour) => `${String(hour).padStart(2, '0')}:00`;
+        document.getElementById('displayStart').textContent = formatTime(startTimeHour);
+        document.getElementById('displayEnd').textContent = formatTime(endTimeHour);
+
+        // 총 시간 계산 (단순 시간 차이)
+        let totalHours = endTimeHour - startTimeHour;
+        if (totalHours < 0) totalHours += 24;
+        document.getElementById('totalTimeDisplay').textContent = `총 ${totalHours}시간 예상`;
+    }
+
+    function adjustTime(type, direction) {
+        if (type === 'start') {
+            startTimeHour = (startTimeHour + direction + 24) % 24;
+        } else if (type === 'end') {
+            endTimeHour = (endTimeHour + direction + 24) % 24;
+        }
+        updateTimeDisplay();
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // ==============================================
+    // 3. 고객 검색 모달 관련 함수 (API 연동)
+    // ==============================================
+
+    function showClientSearchModal() {
+        // 현재 입력된 고객명을 검색창에 초기 반영
+        const searchInput = document.getElementById('clientSearchInput');
+        searchInput.value = document.getElementById('regClient').value;
+        // 고객 검색 자동 실행 (필터링 로직 내에서 키워드 체크)
+        filterClientList(searchInput.value); 
+        document.getElementById('clientSearchModal').style.display = 'flex';
+        setTimeout(() => searchInput.focus(), 100);
+    }
+
+    function filterClientList(initialKeyword = '') {
+        const filter = (initialKeyword || document.getElementById('clientSearchInput').value).trim();
+        const listArea = document.getElementById('clientList');
+        listArea.innerHTML = '<div style="color:var(--text-muted); padding:15px;">검색 중...</div>';
+        
+        // 키워드가 없으면 검색하지 않음
+        if (filter.length < 1) {
+            listArea.innerHTML = `<div style="color:var(--text-muted); padding:15px;">검색어를 입력해 주세요.</div>`;
+            return;
+        }
+
+        fetch(`/api/schedule/client/search?keyword=${filter}`)
+            .then(response => {
+                if (!response.ok) throw new Error('고객 검색 실패');
+                return response.json();
+            })
+            .then(clients => {
+                listArea.innerHTML = ''; // 리스트 초기화
+
+                if (clients.length === 0) {
+                    listArea.innerHTML = `<div style="color:var(--text-muted); padding:15px;">검색 결과가 없습니다.</div>`;
+                    return;
+                }
+
+                clients.forEach(client => {
+                    const item = document.createElement('div');
+                    item.className = 'search-list-item';
+                    item.innerHTML = `
+                        <strong>${client.name}</strong>
+                        <span>연락처: ${client.phone}</span>
+                    `;
+                    // 고객명, 전화번호, 그리고 필요하다면 고객 번호(no)도 전달
+                    item.onclick = () => selectClient(client.no, client.name, client.phone); 
+                    listArea.appendChild(item);
+                });
+            })
+            .catch(error => {
+                console.error("Client Search Error:", error);
+                listArea.innerHTML = `<div style="color:red; padding:15px;">데이터 로드 오류: ${error.message}</div>`;
+            });
+    }
+
+    function selectClient(no, name, phone) {
+        document.getElementById('regClientNo').value = no;
+        document.getElementById('regClient').value = name;
+        document.getElementById('regClientPhone').value = phone;
+        document.getElementById('regAddress').value = ''; // 고객이 바뀌면 주소는 초기화
+        closeModal('clientSearchModal');
+    }
+
+    // ==============================================
+    // 4. 주소 검색 모달 관련 함수 (API 연동)
+    // ==============================================
+
+    function showAddressSearchModal() {
+        const selectedClientName = document.getElementById('regClient').value;
+        const selectedClientPhone = document.getElementById('regClientPhone').value;
+
+        if (!selectedClientName || !selectedClientPhone) {
+            alert("먼저 고객명을 검색하여 선택해주세요.");
+            return;
+        }
+
+        document.getElementById('addressSearchModal').style.display = 'flex';
+        
+        // 현재 고객의 주소 목록을 서버에서 가져와 렌더링
+        loadClientAddresses(selectedClientName, selectedClientPhone);
+        // 현재 입력된 주소명을 검색창에 초기 반영
+        document.getElementById('addressSearchInput').value = document.getElementById('regAddress').value;
+    }
+
+    function loadClientAddresses(clientName, clientPhone) {
+        const listArea = document.getElementById('addressList');
+        listArea.innerHTML = '<div style="color:var(--text-muted); padding:15px;">주소 로딩 중...</div>';
+        
+        fetch(`/api/schedule/address/list?clientName=${encodeURIComponent(clientName)}&clientPhone=${encodeURIComponent(clientPhone)}`)
+            .then(response => {
+                if (response.status === 404) throw new Error('고객 정보 또는 주소를 찾을 수 없습니다.');
+                if (!response.ok) throw new Error('주소 목록 로드 실패');
+                return response.json();
+            })
+            .then(addresses => {
+                renderAddressList(addresses);
+            })
+            .catch(error => {
+                console.error("Address Load Error:", error);
+                listArea.innerHTML = `<div style="color:red; padding:15px;">${error.message}</div>`;
+            });
+    }
+
+    function renderAddressList(addresses) {
+        const listArea = document.getElementById('addressList');
+        listArea.innerHTML = '';
+
+        if (addresses.length === 0) {
+            listArea.innerHTML = `<div style="color:var(--text-muted); padding:15px;">등록된 주소가 없습니다.</div>`;
+            return;
+        }
+        
+        addresses.forEach(address => {
+            const item = document.createElement('div');
+            item.className = 'search-list-item';
+            item.innerHTML = `<span>${address}</span>`;
+            item.onclick = () => selectAddress(address);
+            listArea.appendChild(item);
+        });
+    }
+
+    function filterAddressList() {
+        const filter = document.getElementById('addressSearchInput').value.toUpperCase();
+        const listArea = document.getElementById('addressList');
+        const items = listArea.querySelectorAll('.search-list-item');
+
+        items.forEach(item => {
+            const text = item.innerText.toUpperCase();
+            item.style.display = text.includes(filter) ? 'block' : 'none';
+        });
+    }
+
+    function selectAddress(address) {
+        document.getElementById('regAddress').value = address;
+        closeModal('addressSearchModal');
+    }
+
+    // =========================================
+    // 5. 직원 배정 로직 (API 연동 및 상태 관리) - **수정 부분**
+    // =========================================
+
+    async function fetchAllWorkers() {
+        try {
+            // API 호출
+            const response = await fetch('/api/schedule/worker/all');
+            if (!response.ok) throw new Error('Network response was not ok');
+            
+            // 가정: worker 객체는 { id: 1, name: '홍길동', country: 'KOR', gender: 'male', phone: '...', residence: '...' } 형태
+            allWorkers = await response.json();
+            renderWorkerTables();
+
+        } catch (error) {
+            console.error('Error fetching worker list:', error);
+            document.getElementById('waitTableBody').innerHTML = '<tr><td colspan="4" style="color:red;">직원 목록 로딩 실패</td></tr>';
+        }
+    }
+
+    function openAssignModal() {
+        document.getElementById('assignModal').style.display = 'flex';
+        // 모달이 열릴 때마다 전체 직원 목록을 가져옴
+        fetchAllWorkers(); 
+    }
+
+    function closeAssignModal() {
+        document.getElementById('assignModal').style.display = 'none';
+    }
+    
+    // 직원 목록 테이블 렌더링 (대기 / 배정)
+    function renderWorkerTables() {
+        const waitTableBody = document.getElementById('waitTableBody');
+        const doneTableBody = document.getElementById('doneTableBody');
+        
+        waitTableBody.innerHTML = '';
+        doneTableBody.innerHTML = '';
+
+        // **수정: worker.no 대신 worker.id 사용**
+        const assignedNos = new Set(assignedWorkers.map(w => w.id));
+        const filterKeyword = document.getElementById('modalSearch')?.value.toLowerCase() || '';
+
+        let waitCount = 0; // 대기 명단 번호 카운트
+        let doneCount = 0; // 배정 명단 번호 카운트 (주로 상태 확인용)
+
+        allWorkers.forEach(worker => {
+            // **수정: worker.no 대신 worker.id 사용**
+            const isAssigned = assignedNos.has(worker.id);
+            
+            // **수정: gender 속성 비교를 유연하게 처리. worker.gender가 'male' 또는 'M'일 수 있음**
+            const isMale = worker.gender.toLowerCase().startsWith('m'); 
+            const badgeClass = isMale ? 'badge-male' : 'badge-female';
+            const genderText = isMale ? '남' : '여';
+
+            // 검색 필터링
+            const matchesFilter = !filterKeyword || 
+                                  worker.name.toLowerCase().includes(filterKeyword) || 
+                                  worker.country.toLowerCase().includes(filterKeyword);
+                                  
+            if (!matchesFilter) return;
+            
+            // **수정: data-worker-no="${worker.id}"로 통일**
+            const rowHtml = `
+                <tr data-worker-no="${worker.id}" onclick="toggleWorkerSelection(this)">
+                    <td>${!isAssigned ? ++waitCount : ''}</td> 
+                    <td class="worker-name-cell">
+                        ${worker.name} 
+                    </td>
+                    <td>${worker.country}</td>
+                    <td><span class="${badgeClass}">${genderText}</span></td>
+                </tr>
+            `;
+
+            if (isAssigned) {
+                doneTableBody.innerHTML += rowHtml;
+                doneCount++;
+            } else {
+                waitTableBody.innerHTML += rowHtml;
+            }
+        });
+        
+        // 테이블이 비었을 때 처리
+        if (waitCount === 0 && !filterKeyword) {
+             waitTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">모든 직원이 배정되었거나 등록된 직원 없음</td></tr>';
+        }
+        if (doneCount === 0) {
+             doneTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">배정된 직원이 없습니다.</td></tr>';
+        }
+    }
+    
+    // 직원 검색 필터링 (모달 내부)
+    function filterWorkerList() {
+        renderWorkerTables();
+    }
+    
+    // 직원 선택/선택 해제 (모달 내부)
+    function toggleWorkerSelection(row) {
+        row.classList.toggle('selected');
+    }
+
+    // 직원 이동 (대기 <-> 배정)
+    function moveWorker(direction) {
+        const sourceId = direction === 'assign' ? 'waitTableBody' : 'doneTableBody';
+        const sourceTable = document.getElementById(sourceId);
+        
+        const selectedRows = Array.from(sourceTable.querySelectorAll('tr.selected'));
+        
+        selectedRows.forEach(row => {
+            const workerNo = row.dataset.workerNo; // worker.id 값
+            
+            // **수정: allWorkers에서 worker.id로 찾도록 통일**
+            const worker = allWorkers.find(w => w.id == workerNo); 
+            
+            if (!worker) return; // 찾지 못하면 스킵
+
+            if (direction === 'assign') {
+                // 배정 목록에 추가 (중복 방지)
+                // **수정: assignedWorkers 배열에서 worker.id로 중복 확인**
+                if (!assignedWorkers.some(w => w.id == workerNo)) {
+                    assignedWorkers.push(worker);
+                }
+            } else {
+                // 배정 목록에서 제거
+                assignedWorkers = assignedWorkers.filter(w => w.id != workerNo);
+            }
+        });
+        
+        // 테이블 재렌더링 및 선택 해제
+        renderWorkerTables();
+        document.querySelectorAll('tr.selected').forEach(row => row.classList.remove('selected'));
+    }
+    
+    // 배정 완료 및 메인 페이지 요약 업데이트
+    function applyAssignment() {
+        // 1. 메인 테이블 업데이트
+        const summaryBody = document.getElementById('assignedSummaryBody');
+        const totalCnt = document.getElementById('totalCnt');
+        
+        if (assignedWorkers.length === 0) {
+            summaryBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">배정된 직원이 없습니다.</td></tr>';
+        } else {
+        	console.log(" assignedWorkers :"+ JSON.stringify(assignedWorkers))
+            summaryBody.innerHTML = assignedWorkers.map((w, index) => {
+                // **수정: Summary Table에 필요한 필드 확인 및 렌더링**
+                
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${w.country || 'N/A'}</td>
+                        <td>${w.gender.toLowerCase().startsWith('m') ? '남' : '여'}</td>
+                        <td>${w.name}</td>
+                        <td>${w.phone || 'N/A'}</td>
+                        <td>${w.address || 'N/A'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 2. 카운트 및 비용 업데이트
+        totalCnt.textContent = assignedWorkers.length;
+        calculateCost();
+        
+        // 3. 모달 닫기
+        closeAssignModal();
+    }
+
+    // =========================================
+    // 6. 비용 계산 및 상태
+    // =========================================
+
+    function getNumericValue(id) {
+        // **수정: totalCostFinalDisplay 대신 totalCostDisplay가 사용되었으므로, 해당 ID를 사용하는 곳을 확인하고 일치시킵니다.**
+        // 현재 HTML에서 totalCostDisplay는 없으며, totalCostFinalDisplay를 사용하므로, submitForm에 맞춰 로직을 작성합니다.
+        const value = document.getElementById(id).value.replace(/[^0-9]/g, '');
+        return parseInt(value) || 0;
+    }
+
+    function calculateCost() {
+        // 1. 인력 카운트
+        // **수정: gender 속성 비교를 유연하게 처리**
+        const maleCount = assignedWorkers.filter(w => w.gender.toLowerCase().startsWith('m')).length;
+        const femaleCount = assignedWorkers.filter(w => w.gender.toLowerCase().startsWith('f')).length;
+        
+        document.getElementById('countMale').textContent = maleCount;
+        document.getElementById('countFemale').textContent = femaleCount;
+
+        // 2. 단가
+        const priceMale = getNumericValue('priceMale');
+        const priceFemale = getNumericValue('priceFemale');
+
+        // 3. 총 비용 계산
+        const totalCost = (maleCount * priceMale) + (femaleCount * priceFemale);
+        
+        // 4. 표시 업데이트
+        // totalCostFinalDisplay와 totalPrice 모두 업데이트
+        document.getElementById('totalPrice').textContent = totalCost.toLocaleString() + '원';
+        document.getElementById('totalCostFinalDisplay').textContent = totalCost.toLocaleString() + '원';
+    }
+
+    function setPaymentStatus(status) {
+        document.getElementById('paymentStatus').value = status;
+        document.querySelectorAll('.btn-pay-status').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.btn-pay-status[data-value="${status}"]`).classList.add('active');
+    }
+
+    // =========================================
+    // 7. 폼 제출 - **수정 부분 (폼 제출 로직 클린업)**
+    // =========================================
+    
+    // **기존 submitForm 함수를 그대로 유지하고, 아래 API 연동 코드를 사용합니다.**
+    // **HTML에 있는 submitForm(e)이 정상 동작하도록 위에 정의된 uncomma 함수를 추가했습니다.**
+    // **worker ID를 worker.id로 사용하도록 수정합니다.**
+
+    function submitForm(event) {
+        event.preventDefault();
+        
+        if (assignedWorkers.length === 0) {
+            alert("배정된 직원이 없습니다. 직원 배정 팝업을 통해 직원을 선택해 주세요.");
+            return;
+        }
+
+        const totalCost = getNumericValue('totalCostFinalDisplay');
+        if (totalCost === 0) {
+             if (!confirm("총 비용이 0원입니다. 이대로 일정을 저장하시겠습니까?")) {
+                return;
+            }
+        }
+        
+        // 총 청구 금액 (totalCostFinalDisplay의 innerText에서 가져옴)
+        const totalCostText = document.getElementById('totalCostFinalDisplay').innerText; 
+
+        const formData = {
+            date: document.getElementById('regDateText').value,
+            clientNo: document.getElementById('regClientNo').value, // 추가된 Hidden Field 사용
+            clientName: document.getElementById('regClient').value,
+            clientPhone: document.getElementById('regClientPhone').value,
+            workAddress: document.getElementById('regAddress').value,
+            startTime: document.getElementById('displayStart').textContent,
+            endTime: document.getElementById('displayEnd').textContent,
+            workType: document.getElementById('workType').value,
+            note: document.getElementById('regNote').value,
+            
+            // **수정: assignedWorkers에서 worker.id(workerNo)를 추출**
+            workers: assignedWorkers.map(w => w.id), 
+            
+            totalCost: parseInt(uncomma(totalCostText)), // 숫자 형태로 변환
+            paymentStatus: document.getElementById('paymentStatus').value,
+            priceMale: getNumericValue('priceMale'),
+            priceFemale: getNumericValue('priceFemale')
+        };
+        
+        console.log("Submit Data:", formData);
+        
+        // AJAX 요청 (기존 로직 사용)
+        fetch('/api/schedule/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json().then(data => ({
+            status: response.status,
+            body: data
+        })))
+        .then(({ status, body }) => {
+            if (status === 201 && body.success) {
+                alert(body.message || '일정이 성공적으로 저장되었습니다.');
+                // ⚠️ 대시보드 URL은 실제 경로에 맞게 수정 필요
+                // location.href = '/dashboard'; 
+                location.href = '../../index.html';
+            } else {
+                alert('일정 등록 실패: ' + (body.message || '서버 오류'));
+            }
+        })
+        .catch(error => {
+            console.error('AJAX Error:', error);
+            alert('네트워크 또는 서버 연결 오류가 발생했습니다.');
+        });
+    }
+
+</script>
+</body>
+</html>

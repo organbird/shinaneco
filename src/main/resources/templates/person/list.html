@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인력 현황 - 신안에코</title>
+<script src="/js/themeInit.js"></script>
+<!-- 폰트어썸 아이콘 -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script
+	src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<link rel="stylesheet" href="/css/ecoStyle.css">
+<link rel="stylesheet" href="/css/personList.css">
+<link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+<script src="/js/responsive.js" defer></script>
+<script src="/js/themeSelector.js" defer></script>
+</head>
+
+<body>
+
+	<div class="dashboard-container">
+		<aside class="sidebar">
+            <div class="logo-area">SHINAN ECO</div>
+            <ul class="menu-list">
+                <li class="menu-item"><a href="/dashboard" class="menu-link"><i
+                            class="fas fa-home menu-icon"></i> 메인홈</a></li>
+                <li class="menu-item active"><a href="#" class="menu-link"><i class="fas fa-users"></i> 인력관리</a>
+                    <ul class="submenu">
+                    	<li><a href="#" class="submenu-link active">* 인원현황</a></li>
+                        <li><a href="/person/add" class="submenu-link">* 인원등록</a></li>
+                        
+                        <li><a href="/attendance/list" class="submenu-link">* 근태관리</a></li>
+                    </ul>
+                </li>
+                
+                <li class="menu-item"><a href="/client/list" class="menu-link"><i class="fas fa-building"></i>고객관리</a>
+                	<ul class="submenu">
+                		<li><a href="/client/list" class="submenu-link"> * 고객현황</a></li>
+						<li><a href="/client/add" class="submenu-link"> * 고객등록</a></li>
+					</ul>
+				</li>
+				
+                <li class="menu-item"><a href="/mypage/mypage" class="menu-link"><i class="fas fa-user-cog"></i> 마이페이지</a>
+                	<ul class="submenu">
+						<li><a href="/mypage/mypage" class="submenu-link">* 정보수정</a></li>
+					</ul>
+                </li>
+            </ul>
+        </aside>		
+
+		<main class="main-content">
+			<header class="top-header">
+				<div class="page-title">
+					<h1>
+						인원 현황 <span>Worker List</span>
+					</h1>
+				</div>
+				<a href="/logout" class="btn-logout">로그아웃</a>
+			</header>
+
+			<div class="page-inner">
+				<div class="list-container">
+
+					<div class="list-toolbar">
+						<div class="core-search-box">
+							<i class="fas fa-search search-icon"></i> <input type="text"
+								class="custom-input search-input" id="keywordInput"
+								placeholder="이름, 닉네임, 여권, 주소, 연락처 검색">
+						</div>
+
+						<div class="filter-controls">
+							<select class="custom-select filter-select" id="countryFilter">
+								<option value="">-- 국가 선택 --</option>
+							</select> <select class="custom-select filter-select" id="genderFilter">
+								<option value="">-- 성별 --</option>
+								<option value="Male">남성</option>
+								<option value="Female">여성</option>
+							</select>
+						</div>
+
+						<button class="btn-primary" id="searchButton">
+							<i class="fas fa-search"></i> 검색
+						</button>
+
+						<a href="/person/add" class="btn-primary">
+							<i class="fas fa-plus"></i> 신규 등록
+						</a>
+
+						<button class="btn-info" onclick="exportPersonsToExcel()">
+							<i class="fas fa-file-excel"></i> Excel 내보내기
+						</button>
+
+						<!-- 필터 저장/불러오기 -->
+						<div class="filter-save-group">
+							<select class="custom-select" id="savedFilterSelect" onchange="loadSavedFilter()">
+								<option value="">저장된 필터</option>
+							</select>
+							<button class="btn-warning btn-icon" onclick="saveCurrentFilter()" title="필터 저장">
+								<i class="fas fa-save"></i>
+							</button>
+							<button class="btn-danger btn-icon" onclick="deleteCurrentFilter()" title="필터 삭제">
+								<i class="fas fa-trash"></i>
+							</button>
+						</div>
+					</div>
+
+					<div class="table-panel">
+						<table class="person-table" id="personTable">
+							<thead>
+								<tr>
+									<!-- <th>이름 (Eng)</th> -->
+									<th>닉네임</th>
+									<th>국가</th>
+									<th>연락처</th>
+									<th>숙소</th>
+									<th>비고</th>
+									<!-- <th>등록일</th> -->
+									<th>관리</th>
+								</tr>
+							</thead>
+							<tbody id="personTableBody">
+							</tbody>
+						</table>
+					</div>
+
+					<div class="list-footer">
+						<div class="pagination" id="paginationControls"></div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+
+
+	<div id="personEditModal" class="modal">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h3>
+					<span class="fas fa-edit" style="color: var(--accent-gold);"></span>
+					인원 정보 수정
+				</h3>
+				<span class="close-btn" onclick="closeEditModal()">&times;</span>
+			</div>
+
+			<form id="personEditForm">
+				<input type="hidden" id="editPersonId" name="id"
+					th:value="${session.memberId}"> <input type="hidden"
+					id="oldImgPath" name="oldImgPath" value="">
+				<div class="form-row" style="gap: 20px; display: flex;">
+
+					<div class="form-col" style="flex: 1;">
+						<div class="panel-title"
+							style="margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 1.1rem; color: var(--text-main);">
+							기본 정보</div>
+
+						<div class="input-group">
+							<label for="countryDisplayNameInput">국가 (Country)</label>
+							<div style="display: flex; gap: 10px;">
+								<input type="text" class="custom-input"
+									id="countryDisplayNameInput" placeholder="클릭하여 국가 선택 또는 관리"
+									required style="flex: 1; cursor: pointer;"
+									onclick="openManagementModal()"> <input type="hidden"
+									id="countryCodeInput" name="countryId" required>
+									<input type="hidden" id="countryOldCodeInput">
+								<button type="button" class="btn-check"
+									onclick="openManagementModal()">국가 관리 / 선택</button>
+							</div>
+						</div>
+
+						<div class="input-group">
+							<label for="passport">여권번호 (Passport No.)</label>
+							<div style="display: flex; gap: 10px;">
+								<input type="text" class="custom-input" id="passportNoInput"
+									name="passportNo" placeholder="여권번호 입력" required
+									style="flex: 1;">
+								<input type="hidden"  id="passportNoOldInput">
+								<button type="button" id="duplePassportBtn" class="btn-check">중복확인</button>
+							</div>
+							<div id="passportCheckResult"
+								style="margin-top: 5px; font-size: 0.9rem; min-height: 18px;">
+							</div>
+						</div>
+
+						<div class="input-group">
+							<label for="editEnglishName">영문 이름 (English Name)</label> <input
+								type="text" class="custom-input" id="editEnglishName"
+								name="englishName" placeholder="Full Name in English" required>
+						</div>
+
+						<div class="input-group">
+							<label for="editGender">성별 (Gender)</label> <select
+								class="custom-select" id="editGender" name="gender" required>
+								<option value="Male">남성 (Male)</option>
+								<option value="Female">여성 (Female)</option>
+							</select>
+						</div>
+
+						<div class="input-group">
+							<label for="editDateOfBirth">생년월일 (Date of Birth)</label> <input
+								type="date" class="custom-input" id="editDateOfBirth"
+								name="dateOfBirth" required>
+						</div>
+
+						<div class="input-group">
+							<label for="editEnglishAddress">영문 주소 (Home Address)</label> <input
+								type="text" class="custom-input" id="editEnglishAddress"
+								name="englishAddress" placeholder="Address in Home Country"
+								required>
+						</div>
+
+						<div class="input-group">
+							<label for="editKoreanNickname">한국 이름 / 닉네임</label> <input
+								type="text" class="custom-input" id="editKoreanNickname"
+								name="koreanNickname" placeholder="현장에서 부를 이름" required>
+						</div>
+
+						<div class="input-group">
+							<label for="editPhoneNumber">휴대폰 번호 (Phone)</label> <input
+								type="text" class="custom-input" id="editPhoneNumber"
+								name="phoneNumber" placeholder="01012345678" required>
+						</div>
+					</div>
+
+					<div class="form-col" style="flex: 1;">
+						<div class="panel-title"
+							style="margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 1.1rem; color: var(--text-main);">
+							추가 정보</div>
+						<div class="input-group">
+							<label>한국 숙소 주소 (Address in Korea)</label>
+							<div style="display: flex; gap: 10px; margin-bottom: 10px;">
+								<input type="text" class="custom-input" id="editZipCode"
+									name="zipCode" placeholder="우편번호" style="flex: 1;">
+								<button type="button" id="buttonPostcodeSearch"
+									class="btn-check">주소검색</button>
+							</div>
+							<input type="text" class="custom-input" id="editAddr1"
+								name="addr1" placeholder="기본 주소" style="margin-bottom: 10px;">
+							<input type="text" class="custom-input" id="editAddr2"
+								name="addr2" placeholder="상세 주소 (동, 호수)">
+						</div>
+
+						<div class="input-group">
+							<label for="bankSelect">계좌 정보 (은행 선택 및 계좌번호)</label>
+							<div class="bank-row">
+								<select id="bankSelect" class="custom-select" name="bankName"
+									required>
+									<option value="" disabled selected>--- 은행 선택 ---</option>
+									<option value="국민은행">국민은행</option>
+									<option value="신한은행">신한은행</option>
+									<option value="우리은행">우리은행</option>
+									<option value="하나은행">하나은행</option>
+									<option value="농협">농협</option>
+									<option value="기업은행">기업은행</option>
+									<option value="우체국">우체국</option>
+									<option value="카카오뱅크">카카오뱅크</option>
+									<option value="기타">기타</option>
+								</select> <input type="text" class="custom-input" id="inputBanking"
+									name="banking" placeholder="계좌번호 (숫자, 하이픈만 입력)" required>
+							</div>
+							<input type="text" id="otherBankInput" class="custom-input"
+								name="customBankName" placeholder="은행 이름 직접 입력"
+								style="display: none;">
+						</div>
+
+						<div class="input-group">
+							<label>여권 사진 (Passport Photo)</label> <label
+								class="image-upload-box" id="labelImage"
+								onclick="document.getElementById('photoInput').click()">
+								<div class="upload-content">
+									<i class="fas fa-passport upload-icon"></i>
+									<div class="upload-text">
+										여권 사진을 등록해주세요.<br>(Click to upload)
+									</div>
+								</div> <img id="previewImg" src="">
+							</label> <input type="file" id="photoInput" name="profileImage"
+								style="display: none;" accept="image/*"
+								onchange="previewImage(this)">
+						</div>
+
+						<div class="input-group">
+							<label for="editNote">비고 (Note)</label>
+							<textarea class="custom-textarea" id="editNote" name="note"
+								placeholder="특이사항, 경력 등 메모 (선택)"></textarea>
+						</div>
+					</div>
+				</div>
+
+				<button type="submit" class="btn-submit" id="saveEditButton"
+					style="margin-top: 20px;">
+					<i class="fas fa-save"></i> 수정 내용 저장
+				</button>
+				<button type="button" class="btn-logout" id="deletePersonButton"
+					style="width: 100%; margin-top: 10px; padding: 10px;">
+					<i class="fas fa-trash-alt"></i> 인원 삭제
+				</button>
+			</form>
+		</div>
+	</div>
+	<div id="countryManagementModal" class="modal">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h3>
+					<span class="globe-icon">🌍</span> 국가 관리 및 선택
+				</h3>
+				<span class="close-btn" onclick="closeManagementModal()">&times;</span>
+			</div>
+
+			<div class="country-toolbar">
+				<div class="search-group">
+					<input type="text" id="countryManagementSearch"
+						class="custom-input" placeholder="국가 이름/전송 값으로 검색"
+						onkeyup="renderCountryTable()">
+				</div>
+				<button type="button" class="btn-check"
+					onclick="openCrudModalForAdd()">+ 새 국가 등록</button>
+			</div>
+
+			<table class="country-table">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>국가 이름 (Name)</th>
+						<th>선택/관리</th>
+					</tr>
+				</thead>
+				<tbody id="countryTableBody">
+				</tbody>
+			</table>
+
+		</div>
+	</div>
+
+
+	<div id="crudModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header"
+				style="border-bottom: none; margin-bottom: 0;">
+				<h3 id="crudModalTitle">국가 등록/수정</h3>
+				<span class="close-btn" onclick="closeCrudModal()">&times;</span>
+			</div>
+			<form id="countryForm" onsubmit="handleCountrySubmit(event)">
+				<input type="hidden" id="countryId" name="id">
+
+				<div class="crud-form-group">
+					<label for="countryNameInput">국가 이름 (Name)</label> <input
+						type="text" id="countryNameInput" class="custom-input" name="name"
+						placeholder="예: 대한민국 (South Korea)" required>
+				</div>
+				<button type="submit" class="btn-submit">저장</button>
+			</form>
+		</div>
+	</div>
+	<script>
+	const API_URL = '/api/countries'; // Country API
+    const PERSON_API_URL = '/api/persons'; // Person API
+	// DOM 요소 캐시 (ID 변경 반영)
+    const countryManagementModal = document.getElementById('countryManagementModal');
+    const crudModal = document.getElementById('crudModal');
+    const countryTableBody = document.getElementById('countryTableBody');
+    const crudModalTitle = document.getElementById('crudModalTitle');
+    const countryIdInput = document.getElementById('countryId');
+    const countryNameInput = document.getElementById('countryNameInput'); // CRUD 폼: name
+    const countryValueInput = document.getElementById('countryValueInput'); // CRUD 폼: country (전송 값)
+    const countryDisplayNameInput = document.getElementById('countryDisplayNameInput'); // 메인 폼 표시 필드: name (readonly)    
+    const countryCodeHidden = document.getElementById('countryCodeInput'); // 메인 폼 표시 필드: name (readonly)
+    const countryOldCodeHidden = document.getElementById('countryOldCodeInput'); // 메인 폼 표시 필드: name (readonly)
+    // Passport 중복 확인 관련 DOM
+    const passportNoInput = document.getElementById('passportNoInput');
+    const passportNoOldInput = document.getElementById('passportNoOldInput');
+    const duplePassportBtn = document.getElementById('duplePassportBtn');
+    const passportCheckResult = document.getElementById('passportCheckResult');
+    
+    // 사용자 상태 저장 변수
+    let isPassportAvailable = false; 
+
+ 	// ==========================================
+    // 1. 메인 모달 (국가 관리 테이블) 제어
+    // ==========================================
+    window.openManagementModal = function() {
+        renderCountryTable(); // 모달을 열 때마다 최신 목록 렌더링
+        countryManagementModal.style.display = 'block';
+    }
+
+    window.closeManagementModal = function() {
+        countryManagementModal.style.display = 'none';
+    }
+    
+    // ==========================================
+    // R (Read): 국가 목록 렌더링 및 검색 (API 연동)
+    // ==========================================
+    window.renderCountryTable = async function() {
+        try {
+            const response = await fetch(API_URL);
+            if (!response.ok) throw new Error('Failed to fetch countries');
+            
+            const countries = await response.json();
+
+            const searchTerm = document.getElementById('countryManagementSearch').value.toLowerCase();
+            countryTableBody.innerHTML = '';
+            
+            const filteredCountries = countries.filter(country => 
+                country.name.toLowerCase().includes(searchTerm) 
+            );
+
+            if (filteredCountries.length === 0) {
+                countryTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;">검색 결과가 없습니다.</td></tr>`;
+                return;
+            }
+
+            filteredCountries.forEach(country => {
+                const row = countryTableBody.insertRow();
+                row.className = 'data-row';
+                // 행 클릭 시 선택 기능 추가 (countryId 추가)
+                row.onclick = () => selectCountry(country.name, country.id); 
+                
+                row.innerHTML = `
+                    <td>${country.id}</td>
+                    <td>${country.name}</td>                    
+                    <td class="action-btns">
+                        <button type="button" class="btn-check" style="padding: 5px 10px; margin-right: 5px; font-size: 0.8rem; background-color: var(--btn-cyan); color: white; border: none;" onclick="event.stopPropagation(); openCrudModalForEdit(${country.id})">수정</button>
+                        <button type="button" class="btn-check" style="padding: 5px 10px; font-size: 0.8rem; background-color: var(--error-color); color: white; border: none;" onclick="event.stopPropagation(); deleteCountry(${country.id})">삭제</button>
+                    </td>
+                `;            
+            });
+        } catch (error) {
+            console.error('Error fetching countries:', error);
+            countryTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: red;">국가 목록을 불러오지 못했습니다.</td></tr>`;
+        }
+    }
+    
+    // ==========================================
+    // 2. CRUD 모달 (추가/수정 폼) 제어
+    // ==========================================
+    window.openCrudModalForAdd = function() {
+        crudModalTitle.textContent = '새 국가 등록'; 
+        crudModalTitle.setAttribute('data-icon', '➕'); 
+        countryIdInput.value = '';
+        countryNameInput.value = '';
+        crudModal.style.display = 'block';
+        countryNameInput.focus();
+    }
+
+    window.openCrudModalForEdit = async function(id) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`);
+            if (!response.ok) throw new Error('Country not found');
+            
+            const country = await response.json();
+
+            crudModalTitle.textContent = '국가 수정'; 
+            crudModalTitle.setAttribute('data-icon', '✏️'); 
+            countryIdInput.value = country.id;
+            countryNameInput.value = country.name;            
+            crudModal.style.display = 'block';
+            countryNameInput.focus();
+        } catch (error) {
+            alert(`국가 정보를 불러오는데 실패했습니다: ${error.message}`);
+        }
+    }
+
+    window.closeCrudModal = function() {
+        crudModal.style.display = 'none';
+    }
+
+
+    // ==========================================
+    // C (Create) & U (Update): 데이터 처리 (API 연동)
+    // ==========================================
+    window.handleCountrySubmit = async function(event) {
+        event.preventDefault();
+        
+        const id = countryIdInput.value;
+        const name = countryNameInput.value.trim();        
+		
+        if (!name ) {
+            alert("국가 이름을 입력해주세요.");
+            return;
+        }
+        
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${API_URL}/${id}` : API_URL;
+
+        // 전송 값은 소문자, 띄어쓰기 대신 언더바(_)로 처리
+        const data = {
+            name: name            
+        };
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`API Error: ${response.status} - ${errorText}`);
+            }
+
+            const resultCountry = await response.json();
+            
+            alert(`국가 "${resultCountry.name}"이(가) 성공적으로 ${id ? '수정' : '등록'}되었습니다.`);
+
+        } catch (error) {
+            console.error('Submission Error:', error);
+            alert(`데이터 ${id ? '수정' : '등록'}에 실패했습니다: ${error.message}`);
+            return;
+        }
+
+        closeCrudModal();
+        renderCountryTable(); // 테이블 갱신
+    }
+    
+ 	// 주소 검색
+	$("#buttonPostcodeSearch").on("click",function (e) {
+       	e.preventDefault();
+       	new daum.Postcode({
+               oncomplete: function(data) {
+               	// 우편번호
+                   $("#zipCode").val(data.zonecode);
+                   // 도로명 주소
+                   $("#streetAdr").val(data.roadAddress);
+               }
+		}).open();      	
+	});
+
+    // ==========================================
+    // D (Delete): 삭제 (API 연동)
+    // ==========================================
+    window.deleteCountry = async function(id) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`);
+            if (!response.ok) throw new Error('Country not found');
+            const countryToDelete = await response.json();
+
+            if (!confirm(`정말로 국가 "${countryToDelete.name}"을(를) 삭제하시겠습니까?`)) {
+                return;
+            }
+
+            const deleteResponse = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE',
+            });
+
+            if (!deleteResponse.ok) {
+                throw new Error(`API Error: ${deleteResponse.status}`);
+            }
+
+            alert(`${countryToDelete.name}이(가) 삭제되었습니다.`);
+            
+            // 현재 폼에 선택된 국가라면 초기화
+            if (countryCodeHidden.value == id) {
+                countryDisplayNameInput.value = '';
+                countryCodeHidden.value = '';                
+                // 국가 변경 시 여권 확인 상태 초기화
+                passportCheckResult.textContent = '여권번호를 입력 후 중복 확인을 해주세요.';
+                passportCheckResult.style.color = 'var(--text-sub)';
+                isPassportAvailable = false;
+            }
+            renderCountryTable(); // 테이블 갱신
+
+        } catch (error) {
+            alert(`데이터 삭제에 실패했습니다: ${error.message}`);
+        }
+    }
+    
+    // ==========================================
+    // 3. 인력 등록 폼에 국가 값 반영 (선택) - ID 저장 추가
+    // ==========================================
+    window.selectCountry = function(name, countryId) { // countryId 추가
+    	countryDisplayNameInput.value = name;
+        countryCodeHidden.value = countryId;        
+        closeManagementModal();
+        alert(`"${name}"이(가) 국가로 선택되었습니다.`);
+        
+        // 국가가 변경되면 중복 확인 상태 초기화
+        passportCheckResult.textContent = '여권번호를 입력 후 중복 확인을 해주세요.';
+        passportCheckResult.style.color = 'var(--text-sub)';
+        isPassportAvailable = false;
+    }
+    
+    // ==========================================
+    // 4. 여권번호 중복 확인 기능 (API 연동)
+    // ==========================================
+    async function checkPassportDuplication() {
+        const countryId = countryCodeHidden.value; // 선택된 국가의 ID
+        const passportNo = passportNoInput.value.trim();
+        
+        const countryOldId = countryOldCodeHidden.value; // 선택된 국가의 ID
+        const passportNoOld = passportNoOldInput.value.trim();
+        
+        
+        passportCheckResult.textContent = '확인 중...';
+        passportCheckResult.style.color = 'var(--warning-color)'; // 주황색 (로딩)
+        isPassportAvailable = false; // 검사 시작 시 일단 false
+
+        if (!countryId || countryId === '') {
+            passportCheckResult.textContent = '⛔ 국가를 먼저 선택해주세요.';
+            passportCheckResult.style.color = 'var(--error-color)'; // 빨강
+            return;
+        }
+
+        if (passportNo.length < 5) {
+            passportCheckResult.textContent = '⛔ 여권번호를 5자 이상 입력해주세요.';
+            passportCheckResult.style.color = 'var(--error-color)'; // 빨강
+            return;
+        }
+        
+        if(countryOldId==countryId && passportNo==passportNoOld){
+        	passportCheckResult.textContent = '✅ 사용 가능한 여권번호입니다.';
+            passportCheckResult.style.color = 'var(--accent-light-green)'; // 초록
+            isPassportAvailable = true;
+        } else {
+        	try {
+                // API에 countryId와 passportNo를 쿼리 파라미터로 전송
+                const url = `${PERSON_API_URL}/checkPassportNo?countryId=${countryId}&passportNo=${passportNo}`;
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                     throw new Error('API 응답 실패');
+                }
+                
+                // API가 true/false를 반환한다고 가정
+                const isAvailable = await response.json(); 
+
+                if (isAvailable) {
+                    passportCheckResult.textContent = '✅ 사용 가능한 여권번호입니다.';
+                    passportCheckResult.style.color = 'var(--accent-light-green)'; // 초록
+                    isPassportAvailable = true;
+                } else {
+                    passportCheckResult.textContent = '❌ 이미 등록된 여권번호입니다.';
+                    passportCheckResult.style.color = 'var(--error-color)'; // 빨강
+                    isPassportAvailable = false;
+                }
+
+            } catch (error) {
+                console.error('Passport Duplication Check Error:', error);
+                passportCheckResult.textContent = '⚠️ 중복 확인 중 오류가 발생했습니다.';
+                passportCheckResult.style.color = 'var(--status-gold)'; // 노랑
+                isPassportAvailable = false;
+            }
+        }
+
+        
+    }
+    if (duplePassportBtn) {
+        duplePassportBtn.addEventListener('click', checkPassportDuplication);
+    }
+    
+	 // DOM ID 수정 반영
+    const phoneInput = document.getElementById('editPhoneNumber'); // ID 변경
+    
+ 	// 1. 휴대폰 번호 자동 하이픈
+    if (phoneInput) {
+        phoneInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/[^0-9]/g, '');
+            // 010-XXXX-XXXX 형식으로 포맷팅 (maxlength 13으로 제한됨)
+            if (val.length > 3 && val.length < 8) {
+                e.target.value = val.replace(/(\d{3})(\d+)/, '$1-$2');
+            } else if (val.length >= 8) {
+                e.target.value = val.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+            }
+        });
+    }
+ 	
+	</script>
+	<script>
+		function filterTable() {
+			var input = document.getElementById("searchInput");
+			var filter = input.value.toUpperCase();
+			var table = document.querySelector(".styled-table");
+			var tr = table.getElementsByTagName("tr");
+
+			for (var i = 1; i < tr.length; i++) {
+				var found = false;
+				var td = tr[i].getElementsByTagName("td");
+
+				for (var j = 0; j < td.length; j++) {
+					if (td[j]) {
+						var txtValue = td[j].textContent || td[j].innerText;
+						if (txtValue.toUpperCase().indexOf(filter) > -1) {
+							found = true;
+							break;
+						}
+					}
+				}
+				if (found) {
+					tr[i].style.display = "";
+				} else {
+					tr[i].style.display = "none";
+				}
+			}
+		}
+	</script>
+	<script>	
+	const COUNTRY_API_URL = '/api/countries'; 
+
+	let currentPage = 0;
+	const pageSize = 5; // 서버 요청 size와 일치해야 함
+
+	$(document).ready(function() {
+	    loadCountries(); // 국가 필터 채우기
+	    
+	    // 페이지 로드 시 초기 데이터 로드
+	    fetchPersonList(); 
+
+	    // 검색 버튼 이벤트
+	    $('#searchButton').on('click', function() {
+	        currentPage = 0; // 검색 시 항상 1페이지로 리셋
+	        fetchPersonList();
+	    });
+
+	    // 엔터 키 이벤트 (검색)
+	    $('#keywordInput').on('keypress', function(e) {
+	        if (e.which === 13) { // Enter key
+	            currentPage = 0;
+	            fetchPersonList();
+	        }
+	    });
+	});
+
+	/** 국가 목록을 로드하여 드롭다운을 채웁니다. */
+	function loadCountries() {
+	    $.ajax({
+	        url: COUNTRY_API_URL, // 이 엔드포인트는 백엔드에 별도로 구현되어야 합니다.
+	        type: 'GET',
+	        dataType: 'json',
+	        success: function(countries) {
+	            const countryFilter = $('#countryFilter');
+	            countries.forEach(country => {
+	                countryFilter.append(
+	                    $('<option>', {
+	                        value: country.id, // Country ID 사용
+	                        text: country.name
+	                    })
+	                );
+	            });
+	        },
+	        error: function(xhr, status, error) {
+	            console.error("국가 목록 로드 실패:", error);
+	        }
+	    });
+	}
+	
+	// 주소 검색
+	$("#buttonPostcodeSearch").on("click",function (e) {
+       	e.preventDefault();
+       	new daum.Postcode({
+               oncomplete: function(data) {
+               	// 우편번호
+                   $("#editZipCode").val(data.zonecode);
+                   // 도로명 주소
+                   $("#editAddr1").val(data.roadAddress);
+               }
+		}).open();      	
+	});
+
+
+	/** 검색 조건에 맞춰 인력 목록을 서버에서 가져오고 화면을 업데이트합니다. */
+	function fetchPersonList() {
+	    
+	    const requestData = {
+	        keyword: $('#keywordInput').val(),
+	        countryId: $('#countryFilter').val() || null,
+	        gender: $('#genderFilter').val() || null,
+	        note: $('#noteFilter').val() || null,
+	        
+	        page: currentPage,
+	        size: pageSize,
+	        sortField: 'joinedAt',
+	        sortDirection: 'DESC'
+	    };
+
+	    // CountryId가 빈 문자열이면 null로 변환하여 서버로 전송
+	    if (requestData.countryId === "") {
+	        requestData.countryId = null;
+	    }
+
+	    $.ajax({
+	        url: PERSON_API_URL,
+	        type: 'GET',
+	        data: requestData,
+	        dataType: 'json',
+	        success: function(response) {
+	            // response는 Spring Page 객체 형태를 가집니다 (content, totalPages, totalElements 등)
+	            //console.log(JSON.stringify(response))
+	            renderTable(response.content);
+	            renderPagination(response.page.totalPages);
+	        },
+	        error: function(xhr, status, error) {
+	            console.error('인력 목록 조회 실패:', xhr.responseText);
+	            alert('데이터를 불러오는 데 실패했습니다.');
+	        }
+	    });
+	}
+	/** 페이징 컨트롤을 렌더링합니다. */
+	function renderPagination(totalPages) {
+	    const pagination = $('#paginationControls');
+	    pagination.empty();
+
+	    const maxPagesToShow = 5;
+	    let startPage = Math.max(0, currentPage - Math.floor(maxPagesToShow / 2));
+	    let endPage = Math.min(totalPages - 1, startPage + maxPagesToShow - 1);
+	    
+	    if (endPage - startPage + 1 < maxPagesToShow) {
+	        startPage = Math.max(0, endPage - maxPagesToShow + 1);
+	    }
+	    
+	    // 이전 버튼
+	    if (currentPage > 0) {
+	        pagination.append(`<button class="page-btn" data-page="${currentPage - 1}"><i class="fas fa-chevron-left"></i></button>`);
+	    }
+
+	    // 페이지 번호 버튼
+	    for (let i = startPage; i <= endPage; i++) {
+	        const activeClass = i === currentPage ? 'active' : '';
+	        pagination.append(`<button class="page-btn ${activeClass}" data-page="${i}">${i + 1}</button>`);
+	    }
+
+	    // 다음 버튼
+	    if (currentPage < totalPages - 1) {
+	        pagination.append(`<button class="page-btn" data-page="${currentPage + 1}"><i class="fas fa-chevron-right"></i></button>`);
+	    }
+
+	    // 페이지 버튼 클릭 이벤트 위임
+	    pagination.off('click', '.page-btn').on('click', '.page-btn', function() {
+	        const page = $(this).data('page');
+	        if (page !== currentPage) {
+	            currentPage = page;
+	            fetchPersonList();
+	        }
+	    });
+	}
+	</script>
+	<script>
+	
+	// 계좌 정보는 DOM 구조에서 ID가 없으므로 생략 또는 추가 필요
+    const bankSelect = document.getElementById('bankSelect'); 
+    const otherBankInput = document.getElementById('otherBankInput');
+	// =======================================================
+	// [A] 기존 renderTable 함수 수정 (수정 버튼 클릭 시 모달 열기)
+	// =======================================================
+
+	/** 테이블 본문을 렌더링합니다. */
+	function renderTable(persons) {
+	    const tbody = $('#personTableBody');
+	    tbody.empty(); // 기존 내용 비우기
+
+	    if (persons.length === 0) {
+	        tbody.append(`<tr><td colspan="6" style="text-align: center;">검색 결과가 없습니다.</td></tr>`);
+	        return;
+	    }
+
+	    persons.forEach(person => {
+	        const row = `
+	            <tr data-person-id="${person.id}">
+	                
+	                <td>${person.koreanNickname}</td>
+	                <td>${person.countryName}</td>
+	                <td>${person.phoneNumber}</td>
+	                <td>${person.accommodationBaseAddress || '-'}</td>
+	                <td>${person.note || '-'}</td>
+	                
+	                <td>
+	                    <button class="btn-action edit-btn" onclick="openEditModal(${person.id})">수정</button>
+	                </td>
+	            </tr>
+	        `;
+	        tbody.append(row);
+	    });
+	}
+
+
+	// =======================================================
+	// [B] 신규: 모달 열기/닫기 및 데이터 처리 함수
+	// =======================================================
+
+	/** 인원 수정 모달을 열고 데이터를 로드합니다. */
+	function openEditModal(personId) {
+	    // 1. 모달을 띄웁니다.
+	    $('#personEditModal').fadeIn(); 
+	    
+	    // 2. 인원 ID를 hidden 필드에 저장
+	    $('#editPersonId').val(personId);
+
+	    // 3. 해당 ID의 인원 정보를 서버에서 로드합니다.
+	    $.ajax({
+	        url: `${PERSON_API_URL}/${personId}`, // GET /api/persons/{id}
+	        type: 'GET',
+	        dataType: 'json',
+	        success: function(person) {
+	            // 4. 로드된 데이터를 모달 폼에 채웁니다.
+	            $('#countryDisplayNameInput').val(person.country.name); // Country 객체에서 이름 표시
+	            $('#countryCodeInput').val(person.country.id); // Country ID 저장 (수정 불가 시에도 데이터 보존)
+	            $('#countryOldCodeInput').val(person.country.id);
+	            $('#passportNoInput').val(person.passportNo);
+	            $('#passportNoOldInput').val(person.passportNo);
+	            
+	            $('#editEnglishName').val(person.englishName);
+	            $('#editGender').val(person.gender);
+	            $('#editDateOfBirth').val(person.dateOfBirth); // LocalDate (YYYY-MM-DD)
+	            $('#editEnglishAddress').val(person.englishAddress);
+	            $('#editKoreanNickname').val(person.koreanNickname);
+	            $('#editPhoneNumber').val(person.phoneNumber);
+	            
+	            $('#editZipCode').val(person.zipCode);
+	            $('#editAddr1').val(person.addr1);
+	            $('#editAddr2').val(person.addr2);
+	            $('#bankSelect').val(person.bankName);
+	            $('#inputBanking').val(person.banking);
+	            $('#oldImgPath').val(person.profileImg);
+	            $('#oldImgPath').val(person.profileImg);
+	            document.getElementById("previewImg").src = person.profileImg;	
+	            document.getElementById('labelImage').className += ' uploaded';
+	            
+	            $('#editNote').val(person.note);
+
+	            // 여권번호와 전화번호는 중복 문제 때문에 수정 시 별도의 유효성 검사 로직이 필요할 수 있습니다.
+	        },
+	        error: function(xhr) {
+	            console.error('인원 정보 로드 실패:', xhr.responseText);
+	            alert('인원 정보를 불러오는 데 실패했습니다. 관리자에게 문의하세요.');
+	            closeEditModal();
+	        }
+	    });
+	}
+
+	/** 인원 수정 모달을 닫습니다. */
+	function closeEditModal() {
+	    $('#personEditModal').fadeOut();
+	    $('#personEditForm')[0].reset(); // 폼 초기화
+	}
+
+	// =======================================================
+	// [C] 신규: 폼 제출 및 삭제 이벤트 처리 (ready 함수 내에 추가)
+	// =======================================================
+	$(document).ready(function() {
+	    // ... (기존 loadCountries, fetchPersonList 호출 로직)
+	    
+	    // 1. 수정 폼 제출 이벤트 (PUT 요청)
+	    $('#personEditForm').on('submit', function(e) {
+	        e.preventDefault();
+	        
+	        const personId = $('#editPersonId').val();
+	        
+	        // 폼 데이터를 JSON 객체로 변환
+	        const personData = {
+	            id: personId,
+	            countryId: $('#countryCodeInput').val(), // Country ID를 전송
+	            passportNo: $('#passportNoInput').val(),
+	            gender: $('#editGender').val(),
+	            dateOfBirth: $('#editDateOfBirth').val(),
+	            englishName: $('#editEnglishName').val(),
+	            englishAddress: $('#editEnglishAddress').val(),
+	            koreanNickname: $('#editKoreanNickname').val(),
+	            phoneNumber: $('#editPhoneNumber').val(),
+	            zipCode: $('#editZipCode').val(),
+	            addr1: $('#editAddr1').val(),
+	            addr2: $('#editAddr2').val(),
+	            bankName: $('#bankSelect').val(),
+	            banking: $('#inputBanking').val(),
+	            profileImg: $('#photoInput').val(),
+	            note: $('#editNote').val()
+	        };
+	        
+	        if (!confirm("수정된 내용을 저장하시겠습니까?")) {
+	            return;
+	        }
+	        
+	        console.log('Person Data:', personData);
+	     	const personInsertForm = document.getElementById('personEditForm');        	
+	        const personInsertFormData = new FormData(personInsertForm);
+	        console.log("Form Data Keys:", Array.from(personInsertFormData.keys()));
+
+	        $.ajax({
+	            url: `${PERSON_API_URL}/${personId}`, // PUT /api/persons/{id}
+	            type: 'PUT', 
+	            processData: false, 
+	    		contentType: false, // 브라우저가 Content-Type: multipart/form-data; boundary=... 를 자동 설정하게 함
+	            data: personInsertFormData,
+	            success: function() {
+	                alert('인원 정보가 성공적으로 수정되었습니다.');
+	                closeEditModal();
+	                fetchPersonList(); // 목록 새로고침
+	            },
+	            error: function(xhr) {
+	                console.error('인원 정보 수정 실패:', xhr.responseText);
+	                alert('수정에 실패했습니다. (에러: ' + (xhr.responseJSON ? xhr.responseJSON.message : xhr.statusText) + ')');
+	            }
+	        });
+	    });
+	    
+	    // 2. 삭제 버튼 이벤트 처리 (DELETE 요청)
+	    $('#deletePersonButton').on('click', function() {
+	        const personId = $('#editPersonId').val();
+	        if (confirm("경고: 이 인원을 정말로 삭제하시겠습니까? 되돌릴 수 없습니다.")) {
+	            $.ajax({
+	                url: `${PERSON_API_URL}/${personId}`, // DELETE /api/persons/{id}
+	                type: 'DELETE',
+	                success: function() {
+	                    alert('인원이 성공적으로 삭제되었습니다.');
+	                    closeEditModal();
+	                    fetchPersonList(); // 목록 새로고침
+	                },
+	                error: function(xhr) {
+	                    console.error('인원 삭제 실패:', xhr.responseText);
+	                    alert('삭제에 실패했습니다. (에러: ' + (xhr.responseJSON ? xhr.responseJSON.message : xhr.statusText) + ')');
+	                }
+	            });
+	        }
+	    });
+	 	
+	    // 3. 사진 미리보기
+        // onchange="previewImage(this)"는 HTML에 남아있어야 함.
+        window.previewImage = function(input) { // 전역 함수로 등록
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    const box = document.querySelector('.image-upload-box');
+                    const img = document.getElementById('previewImg');
+                    img.src = e.target.result;
+                    box.classList.add('uploaded');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+	    
+	 	// 4. '기타' 은행 선택 시 입력 필드 토글 (HTML에 해당 요소가 없으므로 주석 처리 또는 재구현 필요)
+	    
+	    if (bankSelect && otherBankInput) {
+	        bankSelect.addEventListener('change', function() {
+	            if (this.value === '기타') {
+	                otherBankInput.style.display = 'block';
+	                otherBankInput.setAttribute('required', 'required');
+	            } else {
+	                otherBankInput.style.display = 'none';
+	                otherBankInput.removeAttribute('required');
+	                otherBankInput.value = '';
+	            }
+	        });
+	    }
+	    
+	});
+
+	// Excel 내보내기 함수
+	function exportPersonsToExcel() {
+		window.location.href = '/api/export/persons';
+	}
+
+	// ========================================================
+	// 필터 저장/불러오기 기능
+	// ========================================================
+	let savedFilters = [];
+
+	// 저장된 필터 목록 로드
+	async function loadSavedFilters() {
+		try {
+			const response = await fetch('/api/filters?filterType=PERSON');
+			if (response.ok) {
+				savedFilters = await response.json();
+				renderSavedFilterOptions();
+			}
+		} catch (error) {
+			console.error('Failed to load saved filters:', error);
+		}
+	}
+
+	// 필터 옵션 렌더링
+	function renderSavedFilterOptions() {
+		const select = document.getElementById('savedFilterSelect');
+		select.innerHTML = '<option value="">저장된 필터</option>';
+		savedFilters.forEach(filter => {
+			const option = document.createElement('option');
+			option.value = filter.id;
+			option.textContent = filter.filterName;
+			select.appendChild(option);
+		});
+	}
+
+	// 현재 필터 저장
+	async function saveCurrentFilter() {
+		const filterName = prompt('필터 이름을 입력하세요:');
+		if (!filterName || filterName.trim() === '') return;
+
+		const filterData = {
+			keyword: document.getElementById('keywordInput').value,
+			country: document.getElementById('countryFilter').value,
+			gender: document.getElementById('genderFilter').value
+		};
+
+		try {
+			const response = await fetch('/api/filters', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					filterName: filterName.trim(),
+					filterType: 'PERSON',
+					filterJson: JSON.stringify(filterData)
+				})
+			});
+
+			if (response.ok) {
+				alert('필터가 저장되었습니다.');
+				loadSavedFilters();
+			} else {
+				alert('필터 저장에 실패했습니다.');
+			}
+		} catch (error) {
+			console.error('Failed to save filter:', error);
+			alert('필터 저장에 실패했습니다.');
+		}
+	}
+
+	// 저장된 필터 불러오기
+	function loadSavedFilter() {
+		const select = document.getElementById('savedFilterSelect');
+		const filterId = select.value;
+		if (!filterId) return;
+
+		const filter = savedFilters.find(f => f.id == filterId);
+		if (!filter) return;
+
+		try {
+			const filterData = JSON.parse(filter.filterJson);
+			document.getElementById('keywordInput').value = filterData.keyword || '';
+			document.getElementById('countryFilter').value = filterData.country || '';
+			document.getElementById('genderFilter').value = filterData.gender || '';
+
+			// 검색 실행
+			document.getElementById('searchButton').click();
+		} catch (error) {
+			console.error('Failed to apply filter:', error);
+		}
+	}
+
+	// 필터 삭제
+	async function deleteCurrentFilter() {
+		const select = document.getElementById('savedFilterSelect');
+		const filterId = select.value;
+		if (!filterId) {
+			alert('삭제할 필터를 선택하세요.');
+			return;
+		}
+
+		if (!confirm('선택한 필터를 삭제하시겠습니까?')) return;
+
+		try {
+			const response = await fetch('/api/filters/' + filterId, { method: 'DELETE' });
+			if (response.ok) {
+				alert('필터가 삭제되었습니다.');
+				loadSavedFilters();
+			} else {
+				alert('필터 삭제에 실패했습니다.');
+			}
+		} catch (error) {
+			console.error('Failed to delete filter:', error);
+			alert('필터 삭제에 실패했습니다.');
+		}
+	}
+
+	// 페이지 로드 시 저장된 필터 목록 로드
+	document.addEventListener('DOMContentLoaded', function() {
+		loadSavedFilters();
+	});
+
+	</script>
+</body>
+
+</html>

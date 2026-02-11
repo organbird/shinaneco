@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShinanEco - 최종 결과 보고서</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+        :root {
+            --primary: #2E7D32;
+            --primary-light: #66BB6A;
+            --primary-dark: #1B5E20;
+            --accent: #4CAF50;
+            --accent-light: #A5D6A7;
+            --bg: #F1F8E9;
+            --bg-card: #FFFFFF;
+            --bg-section: #E8F5E9;
+            --text: #2C3E2C;
+            --text-light: #5A6E5A;
+            --text-muted: #8C9E8C;
+            --border: #C8E6C9;
+            --border-light: #DCEDC8;
+            --success: #4CAF50;
+            --danger: #E74C3C;
+            --warning: #FF9800;
+            --info: #2196F3;
+            --country-vietnam: #E53935;
+            --country-srilanka: #FF8F00;
+            --country-thailand: #1565C0;
+            --country-korea: #0D47A1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* ===== COVER PAGE ===== */
+        .cover {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(160deg, #E8F5E9 0%, #C8E6C9 30%, #81C784 70%, #4CAF50 100%);
+            text-align: center;
+            padding: 60px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse 300px 200px at 15% 80%, rgba(27,94,32,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 400px 300px at 85% 20%, rgba(76,175,80,0.1) 0%, transparent 60%),
+                repeating-linear-gradient(
+                    0deg, transparent, transparent 39px,
+                    rgba(27,94,32,0.04) 39px, rgba(27,94,32,0.04) 40px
+                ),
+                repeating-linear-gradient(
+                    90deg, transparent, transparent 39px,
+                    rgba(27,94,32,0.04) 39px, rgba(27,94,32,0.04) 40px
+                );
+            pointer-events: none;
+        }
+        .cover-icon { font-size: 90px; margin-bottom: 10px; position: relative; z-index: 1; }
+        .cover h1 {
+            font-size: 3.2rem; font-weight: 900; color: var(--primary-dark);
+            margin-bottom: 8px; position: relative; z-index: 1;
+            text-shadow: 0 2px 8px rgba(255,255,255,0.5);
+        }
+        .cover .cover-subtitle {
+            font-size: 1.4rem; color: var(--primary); font-weight: 500;
+            margin-bottom: 30px; position: relative; z-index: 1;
+        }
+        .cover .cover-slogan {
+            font-size: 1.1rem; color: var(--text-light); font-style: italic;
+            margin-bottom: 50px; position: relative; z-index: 1;
+        }
+        .cover-meta {
+            position: relative; z-index: 1;
+            background: rgba(255,255,255,0.8); border-radius: 16px;
+            padding: 30px 50px; backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+        }
+        .cover-meta table { margin: 0 auto; border-collapse: collapse; }
+        .cover-meta td { padding: 6px 20px; font-size: 1rem; }
+        .cover-meta td:first-child { font-weight: 700; color: var(--primary-dark); text-align: right; }
+        .cover-meta td:last-child { color: var(--text); text-align: left; }
+        .cover-badges {
+            position: relative; z-index: 1;
+            display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+            margin-top: 30px;
+        }
+        .cover-badge {
+            background: var(--primary); color: #fff; padding: 6px 18px;
+            border-radius: 20px; font-size: 0.85rem; font-weight: 500;
+        }
+
+        /* ===== TOC ===== */
+        .toc {
+            max-width: 900px; margin: 60px auto; padding: 0 30px;
+        }
+        .toc h2 {
+            font-size: 1.8rem; color: var(--primary-dark); margin-bottom: 30px;
+            padding-bottom: 12px; border-bottom: 3px solid var(--accent);
+        }
+        .toc-list { list-style: none; }
+        .toc-list > li {
+            padding: 10px 0; border-bottom: 1px dashed var(--border);
+        }
+        .toc-list a {
+            text-decoration: none; color: var(--text);
+            display: flex; justify-content: space-between; align-items: center;
+            transition: color 0.2s;
+        }
+        .toc-list a:hover { color: var(--primary); }
+        .toc-list .toc-num { font-weight: 700; color: var(--primary); margin-right: 12px; min-width: 30px; }
+        .toc-list .toc-dots { flex: 1; border-bottom: 1px dotted var(--border-light); margin: 0 10px; height: 1px; }
+
+        /* ===== MAIN CONTENT ===== */
+        .main { max-width: 960px; margin: 0 auto; padding: 0 30px 80px; }
+
+        /* Section */
+        .section { margin-bottom: 60px; scroll-margin-top: 30px; }
+        .section-header {
+            display: flex; align-items: center; gap: 14px;
+            margin-bottom: 28px; padding-bottom: 14px;
+            border-bottom: 3px solid var(--accent);
+        }
+        .section-num {
+            background: var(--primary); color: #fff; width: 44px; height: 44px;
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .section-title { font-size: 1.7rem; font-weight: 700; color: var(--primary-dark); }
+
+        /* Sub-section */
+        .subsection { margin: 30px 0; }
+        .subsection h3 {
+            font-size: 1.25rem; font-weight: 700; color: var(--primary);
+            margin-bottom: 16px; padding-left: 14px;
+            border-left: 4px solid var(--accent);
+        }
+        .subsection h4 {
+            font-size: 1.1rem; font-weight: 600; color: var(--primary-dark);
+            margin: 20px 0 12px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 24px; margin: 16px 0;
+            box-shadow: 0 2px 12px rgba(46,125,50,0.06);
+        }
+        .card-accent {
+            border-left: 5px solid var(--accent);
+        }
+
+        /* Grid */
+        .grid { display: grid; gap: 18px; margin: 16px 0; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        /* Feature Cards */
+        .feature-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 22px; text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(46,125,50,0.12);
+        }
+        .feature-icon { font-size: 2.5rem; margin-bottom: 10px; }
+        .feature-card h4 { color: var(--primary-dark); margin-bottom: 8px; font-size: 1.05rem; }
+        .feature-card p { color: var(--text-light); font-size: 0.9rem; line-height: 1.6; }
+
+        /* Stat Cards */
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff; border-radius: 14px; padding: 24px; text-align: center;
+        }
+        .stat-number { font-size: 2.4rem; font-weight: 900; }
+        .stat-label { font-size: 0.9rem; opacity: 0.9; margin-top: 4px; }
+
+        /* Tables */
+        table {
+            width: 100%; border-collapse: collapse; margin: 14px 0;
+            font-size: 0.93rem;
+        }
+        table th, table td {
+            padding: 11px 14px; text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        table th {
+            background: var(--bg-section); font-weight: 600;
+            color: var(--primary-dark); font-size: 0.88rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        table tr:hover td { background: rgba(76,175,80,0.04); }
+        table code {
+            background: #E8F5E9; padding: 2px 7px; border-radius: 4px;
+            font-size: 0.85rem; color: var(--primary-dark);
+        }
+        .check { color: var(--success); font-weight: 700; }
+
+        /* Code Block / Diagram */
+        .diagram {
+            background: #1B2B1B; color: #A5D6A7; border-radius: 12px;
+            padding: 24px; margin: 16px 0; overflow-x: auto;
+            font-family: 'Consolas', 'D2Coding', monospace;
+            font-size: 0.85rem; line-height: 1.6;
+            white-space: pre;
+        }
+        .code-block {
+            background: #1E1E1E; color: #D4D4D4; border-radius: 10px;
+            padding: 18px; margin: 12px 0; overflow-x: auto;
+            font-family: 'Consolas', 'D2Coding', monospace;
+            font-size: 0.85rem; line-height: 1.5;
+        }
+        .code-block .key { color: #9CDCFE; }
+        .code-block .val { color: #CE9178; }
+
+        /* Screenshots */
+        .screenshot-wrap {
+            margin: 18px 0; border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .screenshot-wrap img {
+            width: 100%; display: block;
+        }
+        .screenshot-caption {
+            background: var(--bg-section); padding: 10px 18px;
+            font-size: 0.88rem; color: var(--text-light); text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Country Badges */
+        .country-badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+        .country-badge {
+            padding: 8px 18px; border-radius: 20px; font-size: 0.9rem;
+            font-weight: 500; color: #fff;
+        }
+        .country-badge.vietnam { background: var(--country-vietnam); }
+        .country-badge.srilanka { background: var(--country-srilanka); }
+        .country-badge.thailand { background: var(--country-thailand); }
+        .country-badge.korea { background: var(--country-korea); }
+
+        /* Theme Chips */
+        .theme-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+        .theme-chip {
+            width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15); display: inline-block;
+        }
+
+        /* Flow */
+        .flow {
+            display: flex; align-items: center; justify-content: center;
+            flex-wrap: wrap; gap: 8px; margin: 20px 0;
+        }
+        .flow-item {
+            background: var(--bg-card); border: 2px solid var(--accent);
+            border-radius: 14px; padding: 16px 20px; text-align: center;
+            min-width: 110px;
+        }
+        .flow-item .fi-icon { font-size: 2rem; margin-bottom: 4px; }
+        .flow-item .fi-label { font-size: 0.88rem; font-weight: 600; color: var(--primary-dark); }
+        .flow-arrow { font-size: 1.5rem; color: var(--accent); font-weight: 700; }
+
+        /* Highlight Box */
+        .highlight {
+            background: linear-gradient(135deg, rgba(76,175,80,0.1), rgba(27,94,32,0.05));
+            border-left: 5px solid var(--accent);
+            border-radius: 0 12px 12px 0;
+            padding: 20px 24px; margin: 16px 0;
+        }
+        .highlight strong { color: var(--primary-dark); }
+
+        /* UL */
+        .content-list { padding-left: 20px; margin: 10px 0; }
+        .content-list li { margin: 6px 0; }
+
+        /* Architecture Layers */
+        .layer-box {
+            background: var(--bg-card); border: 2px solid var(--accent);
+            border-radius: 10px; padding: 14px 20px; margin: 8px 0;
+            text-align: center; font-weight: 600; color: var(--primary-dark);
+            font-size: 0.95rem;
+        }
+        .layer-arrow { text-align: center; color: var(--accent); font-size: 1.3rem; padding: 4px 0; }
+        .layer-row { display: flex; gap: 12px; }
+        .layer-row .layer-box { flex: 1; }
+
+        /* Divider */
+        .divider {
+            border: none; border-top: 2px dashed var(--border);
+            margin: 50px 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center; padding: 40px 20px;
+            background: var(--bg-section); border-top: 1px solid var(--border);
+            color: var(--text-light); font-size: 0.95rem;
+        }
+        .footer strong { color: var(--primary-dark); }
+
+        /* Print */
+        @media print {
+            .cover { min-height: auto; page-break-after: always; }
+            .toc { page-break-after: always; }
+            .section { page-break-inside: avoid; }
+            body { font-size: 12px; }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .cover h1 { font-size: 2.2rem; }
+            .flow { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+            .layer-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ======================== COVER ======================== -->
+<div class="cover">
+    <div class="cover-icon">&#127793;</div>
+    <h1>SHINAN ECO</h1>
+    <p class="cover-subtitle">Smart Workforce Management System</p>
+    <p class="cover-slogan">"외국인 근로자 인력 관리를 하나의 시스템으로"</p>
+    <div class="cover-meta">
+        <table>
+            <tr><td>문서 유형</td><td>최종 결과 보고서</td></tr>
+            <tr><td>프로젝트명</td><td>ShinanEco - 스마트 인력 관리 시스템</td></tr>
+            <tr><td>작성일</td><td>2026-02-07</td></tr>
+            <tr><td>버전</td><td>1.0</td></tr>
+            <tr><td>개발 인원</td><td>2명 (최선임 PM/기획·프론트엔드·테스트, 박제연 DB·백엔드)</td></tr>
+        </table>
+    </div>
+    <div class="cover-badges">
+        <span class="cover-badge">Spring Boot 3.5.7</span>
+        <span class="cover-badge">Spring Security 6.x</span>
+        <span class="cover-badge">QueryDSL 5.0</span>
+        <span class="cover-badge">MySQL 8.0</span>
+        <span class="cover-badge">Thymeleaf</span>
+        <span class="cover-badge">Java 17</span>
+    </div>
+</div>
+
+<!-- ======================== TOC ======================== -->
+<div class="toc">
+    <h2>목차</h2>
+    <ol class="toc-list">
+        <li><a href="#sec1"><span class="toc-num">1</span> 프로젝트 개요 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec2"><span class="toc-num">2</span> 시스템 아키텍처 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec3"><span class="toc-num">3</span> 기술 스택 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec4"><span class="toc-num">4</span> 데이터베이스 설계 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec5"><span class="toc-num">5</span> 주요 기능 요약 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec6"><span class="toc-num">6</span> 구현 기능 상세 및 화면 결과 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec7"><span class="toc-num">7</span> API 설계 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec8"><span class="toc-num">8</span> 보안 설계 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec9"><span class="toc-num">9</span> 유스케이스 분석 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec10"><span class="toc-num">10</span> 테스트 결과 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec11"><span class="toc-num">11</span> 비기능 요구사항 충족 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec12"><span class="toc-num">12</span> 테마 시스템 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec13"><span class="toc-num">13</span> 프로젝트 통계 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec14"><span class="toc-num">14</span> 기대 효과 <span class="toc-dots"></span></a></li>
+        <li><a href="#sec15"><span class="toc-num">15</span> 결론 및 향후 계획 <span class="toc-dots"></span></a></li>
+    </ol>
+</div>
+
+<!-- ======================== MAIN ======================== -->
+<div class="main">
+
+<!-- ===== 1. 프로젝트 개요 ===== -->
+<div class="section" id="sec1">
+    <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title">프로젝트 개요</div>
+    </div>
+
+    <div class="subsection">
+        <h3>1.1 프로젝트 배경</h3>
+        <p>외국인 근로자를 고용하는 농장, 공장 등의 사업장에서 인력 정보를 수기 또는 엑셀로 관리할 경우 다양한 비효율이 발생합니다.</p>
+        <table>
+            <thead><tr><th>문제</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td>정보 분산</td><td>근로자 정보가 엑셀, 수기, 메신저 등에 흩어져 관리됨</td></tr>
+                <tr><td>중복 배정</td><td>같은 시간대에 동일 근로자를 다른 현장에 배정하는 오류 발생</td></tr>
+                <tr><td>급여 오류</td><td>수작업 급여 계산으로 인한 실수와 정산 지연</td></tr>
+                <tr><td>결제 추적 어려움</td><td>고객사별 미결제 현황 파악이 실시간으로 불가능</td></tr>
+            </tbody>
+        </table>
+        <div class="highlight">
+            <strong>ShinanEco의 해결 방안:</strong> "근로자, 고객사, 일정, 출근, 급여를 하나의 웹 시스템으로 통합 관리"
+            <ul class="content-list" style="margin-top:10px;">
+                <li>중앙화된 근로자 정보 관리 (여권번호, 국적, 계좌 등)</li>
+                <li>가용 근로자 자동 필터링으로 중복 배정 원천 방지</li>
+                <li>성별별 일당 기반 자동 급여 계산</li>
+                <li>고객사별 결제 상태 실시간 추적</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="subsection">
+        <h3>1.2 프로젝트 목적</h3>
+        <ul class="content-list">
+            <li>외국인 근로자 정보의 체계적인 관리 (여권, 국적, 계좌 등)</li>
+            <li>고객사 및 다중 작업장 정보 통합 관리</li>
+            <li>근무 일정 배정의 자동화 및 시간 중복 방지</li>
+            <li>출근 현황 및 급여의 자동 계산</li>
+            <li>고객사별 결제 상태의 실시간 추적</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>1.3 프로젝트 범위</h3>
+        <table>
+            <thead><tr><th>구분</th><th>포함</th><th>미포함</th></tr></thead>
+            <tbody>
+                <tr><td>사용자 관리</td><td>관리자/직원 계정, 권한 관리</td><td>일반 사용자 셀프 가입</td></tr>
+                <tr><td>근로자 관리</td><td>등록, 수정, 삭제, 검색</td><td>비자/체류 기간 관리</td></tr>
+                <tr><td>고객사 관리</td><td>등록, 수정, 다중 주소</td><td>계약서 관리</td></tr>
+                <tr><td>스케줄 관리</td><td>일정 배정, 근로자 할당</td><td>자동 스케줄 생성</td></tr>
+                <tr><td>출근/급여</td><td>현황 조회, 자동 계산</td><td>급여 이체, 명세서 출력</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 2. 시스템 아키텍처 ===== -->
+<div class="section" id="sec2">
+    <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title">시스템 아키텍처</div>
+    </div>
+
+    <div class="subsection">
+        <h3>2.1 전체 시스템 구성</h3>
+        <p>ShinanEco는 Spring Boot 기반 MVC 아키텍처로 구성되며, Thymeleaf SSR과 MySQL 8.0이 유기적으로 연동됩니다.</p>
+
+        <div style="max-width:600px;margin:24px auto;">
+            <div class="layer-box" style="background:var(--bg-section);">&#128421; Client (Browser) - Thymeleaf + JavaScript + CSS</div>
+            <div class="layer-arrow">&#11015;&#65039; HTTP</div>
+            <div class="layer-box">&#127919; Spring Boot Application (:8083)<br><small>Controller &rarr; Service &rarr; Repository &rarr; Entity<br>Spring Security | QueryDSL | Email Service | Apache POI</small></div>
+            <div class="layer-arrow">&#11015;&#65039; JDBC</div>
+            <div class="layer-row">
+                <div class="layer-box" style="background:#E3F2FD;">&#128190; MySQL 8.0<br><small>shinan_eco_db (9&#53580;&#51060;&#48660;)</small></div>
+                <div class="layer-box" style="background:#FFF3E0;">&#128233; Gmail SMTP<br><small>&#51076;&#49884; &#48708;&#48128;&#48264;&#54840; &#48156;&#49569;</small></div>
+                <div class="layer-box" style="background:#E8F5E9;">&#128193; File System<br><small>C:/shinanEco</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="subsection">
+        <h3>2.2 서비스 흐름도</h3>
+        <p>관리자가 근무 일정을 등록하면 가용 근로자 필터링, 비용 자동 계산, 결제 추적까지 연결됩니다.</p>
+        <div class="flow">
+            <div class="flow-item"><div class="fi-icon">&#128100;</div><div class="fi-label">근로자 등록</div></div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-item"><div class="fi-icon">&#127970;</div><div class="fi-label">고객사 등록</div></div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-item"><div class="fi-icon">&#128197;</div><div class="fi-label">일정 배정</div></div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-item"><div class="fi-icon">&#128176;</div><div class="fi-label">급여/결제</div></div>
+        </div>
+    </div>
+
+    <div class="subsection">
+        <h3>2.3 레이어 아키텍처</h3>
+        <table>
+            <thead><tr><th>레이어</th><th>역할</th><th>기술</th></tr></thead>
+            <tbody>
+                <tr><td>Presentation</td><td>사용자 인터페이스</td><td>Thymeleaf + HTML5/CSS3/JavaScript</td></tr>
+                <tr><td>Controller</td><td>요청/응답 처리</td><td>Spring MVC REST Controller</td></tr>
+                <tr><td>Service</td><td>비즈니스 로직</td><td>Spring Service, Transaction</td></tr>
+                <tr><td>Repository</td><td>데이터 접근</td><td>Spring Data JPA, QueryDSL</td></tr>
+                <tr><td>Database</td><td>데이터 저장</td><td>MySQL 8.0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 3. 기술 스택 ===== -->
+<div class="section" id="sec3">
+    <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title">기술 스택</div>
+    </div>
+
+    <div class="subsection">
+        <h3>3.1 Backend</h3>
+        <table>
+            <thead><tr><th>기술</th><th>버전</th><th>용도</th></tr></thead>
+            <tbody>
+                <tr><td>Spring Boot</td><td>3.5.7</td><td>메인 프레임워크</td></tr>
+                <tr><td>Java</td><td>17 (LTS)</td><td>개발 언어</td></tr>
+                <tr><td>Spring Security</td><td>6.x</td><td>인증/인가</td></tr>
+                <tr><td>Spring Data JPA</td><td>3.x</td><td>ORM</td></tr>
+                <tr><td>QueryDSL</td><td>5.0.0</td><td>타입세이프 동적 쿼리</td></tr>
+                <tr><td>Hibernate</td><td>6.x</td><td>JPA 구현체</td></tr>
+                <tr><td>Lombok</td><td>-</td><td>보일러플레이트 코드 제거</td></tr>
+                <tr><td>Spring Mail</td><td>3.5.7</td><td>이메일 발송 (Gmail SMTP)</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>3.2 Frontend</h3>
+        <table>
+            <thead><tr><th>기술</th><th>버전</th><th>용도</th></tr></thead>
+            <tbody>
+                <tr><td>Thymeleaf</td><td>3.x</td><td>서버 사이드 템플릿 엔진</td></tr>
+                <tr><td>HTML5 / CSS3</td><td>-</td><td>마크업/스타일</td></tr>
+                <tr><td>JavaScript (ES6+)</td><td>-</td><td>클라이언트 로직, AJAX</td></tr>
+                <tr><td>Font Awesome</td><td>6.4.0</td><td>아이콘 라이브러리</td></tr>
+                <tr><td>Noto Sans KR</td><td>-</td><td>한국어 웹폰트</td></tr>
+                <tr><td>CSS Variables</td><td>-</td><td>테마 시스템</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>3.3 Database &amp; Infrastructure</h3>
+        <table>
+            <thead><tr><th>기술</th><th>버전</th><th>용도</th></tr></thead>
+            <tbody>
+                <tr><td>MySQL</td><td>8.0</td><td>RDBMS</td></tr>
+                <tr><td>Maven</td><td>-</td><td>빌드 도구</td></tr>
+                <tr><td>Gmail SMTP</td><td>-</td><td>이메일 발송</td></tr>
+                <tr><td>Apache POI</td><td>-</td><td>Excel 파일 생성</td></tr>
+                <tr><td>파일 시스템</td><td>-</td><td>이미지 저장 (C:/shinanEco)</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>3.4 프로젝트 규모</h3>
+        <div class="grid grid-4">
+            <div class="stat-card"><div class="stat-number">50+</div><div class="stat-label">Java 클래스</div></div>
+            <div class="stat-card"><div class="stat-number">25+</div><div class="stat-label">REST API</div></div>
+            <div class="stat-card"><div class="stat-number">9</div><div class="stat-label">DB 테이블</div></div>
+            <div class="stat-card"><div class="stat-number">10</div><div class="stat-label">색상 테마</div></div>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 4. 데이터베이스 설계 ===== -->
+<div class="section" id="sec4">
+    <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-title">데이터베이스 설계</div>
+    </div>
+
+    <div class="subsection">
+        <h3>4.1 ERD (Entity-Relationship Diagram)</h3>
+        <div class="diagram">&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;       &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;       &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+&#9474;  tb_member   &#9474;       &#9474;  tb_country  &#9474;       &#9474;  tb_client   &#9474;
+&#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;       &#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;       &#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;
+&#9474; id (PK)      &#9474;       &#9474; id (PK)      &#9474;       &#9474; id (PK)      &#9474;
+&#9474; user_id      &#9474;       &#9474; name         &#9474;       &#9474; clientName   &#9474;
+&#9474; password     &#9474;       &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;       &#9474; phoneNumber  &#9474;
+&#9474; name, role   &#9474;              &#9474;               &#9474; details      &#9474;
+&#9474; profileImg   &#9474;              &#9474;               &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
+&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;              &#9474;                      &#9474;
+                       &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;       &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+                       &#9474;  tb_person   &#9474;       &#9474;tb_work_addr &#9474;
+                       &#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;       &#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;
+                       &#9474; id (PK)      &#9474;       &#9474; id (PK)      &#9474;
+                       &#9474; country_id   &#9474;       &#9474; client_id    &#9474;
+                       &#9474; passportNo   &#9474;       &#9474; address      &#9474;
+                       &#9474; koreanNickname&#9474;       &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
+                       &#9474; gender       &#9474;
+                       &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
+                              &#9474;
+                       &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+                       &#9474; tb_schedule  &#9474;
+                       &#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;
+                       &#9474; id (PK)      &#9474;
+                       &#9474; client_id    &#9474;
+                       &#9474; scheduleDate &#9474;
+                       &#9474; priceMale    &#9474;
+                       &#9474; priceFemale  &#9474;
+                       &#9474; paymentStatus&#9474;
+                       &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9516;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;
+                              &#9474;
+                    &#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9524;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+                    &#9474;tb_schedule_person &#9474;
+                    &#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9474;
+                    &#9474; schedule_id (FK)  &#9474;
+                    &#9474; person_id (FK)    &#9474;
+                    &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</div>
+    </div>
+
+    <div class="subsection">
+        <h3>4.2 테이블 목록</h3>
+        <table>
+            <thead><tr><th>테이블</th><th>설명</th><th>주요 컬럼</th></tr></thead>
+            <tbody>
+                <tr><td><code>tb_member</code></td><td>관리자/직원 계정</td><td>user_id, password, name, role, profileImg</td></tr>
+                <tr><td><code>tb_country</code></td><td>국가 참조 데이터</td><td>id, name</td></tr>
+                <tr><td><code>tb_person</code></td><td>외국인 근로자</td><td>passportNo, country_id, koreanNickname, gender</td></tr>
+                <tr><td><code>tb_client</code></td><td>고객사/업체</td><td>clientName, phoneNumber, details</td></tr>
+                <tr><td><code>tb_work_address</code></td><td>작업 주소</td><td>client_id, address</td></tr>
+                <tr><td><code>tb_schedule</code></td><td>근무 일정</td><td>scheduleDate, client_id, priceMale, priceFemale</td></tr>
+                <tr><td><code>tb_schedule_person</code></td><td>일정-근로자 매핑</td><td>schedule_id, person_id</td></tr>
+                <tr><td><code>tb_notification</code></td><td>알림</td><td>member_id, title, message, read, createdAt</td></tr>
+                <tr><td><code>tb_saved_filter</code></td><td>저장된 필터</td><td>member_id, name, filterType, filterData</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 5. 주요 기능 요약 ===== -->
+<div class="section" id="sec5">
+    <div class="section-header">
+        <div class="section-num">5</div>
+        <div class="section-title">주요 기능 요약</div>
+    </div>
+    <div class="grid grid-3">
+        <div class="feature-card"><div class="feature-icon">&#128100;</div><h4>근로자 관리</h4><p>여권 기반 등록, 국적별 관리, 동적 검색/필터, 프로필 이미지 업로드</p></div>
+        <div class="feature-card"><div class="feature-icon">&#127970;</div><h4>고객사 관리</h4><p>고객사 등록, 다중 작업 주소, 이용 통계 자동 집계, 미결제 추적</p></div>
+        <div class="feature-card"><div class="feature-icon">&#128197;</div><h4>스케줄 관리</h4><p>일정 배정, 근로자 다중 할당, 시간 중복 방지, 비용 자동 계산</p></div>
+        <div class="feature-card"><div class="feature-icon">&#128176;</div><h4>출근/급여 관리</h4><p>기간별 출근 집계, 성별 일당 기반 급여 자동 계산, Excel 내보내기</p></div>
+        <div class="feature-card"><div class="feature-icon">&#128202;</div><h4>대시보드</h4><p>매출 요약, 미수금 현황, 캘린더, 주간 스케줄, 인원 현황 한눈에</p></div>
+        <div class="feature-card"><div class="feature-icon">&#127912;</div><h4>10가지 테마</h4><p>Green, Blue, Purple 등 10가지 색상 테마 + 다크 모드 지원</p></div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 6. 구현 기능 상세 및 화면 결과 ===== -->
+<div class="section" id="sec6">
+    <div class="section-header">
+        <div class="section-num">6</div>
+        <div class="section-title">구현 기능 상세 및 화면 결과</div>
+    </div>
+
+    <div class="subsection">
+        <h3>6.1 로그인 화면</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/01_login.png" alt="로그인"><div class="screenshot-caption">로그인 - 다크 퍼플/산 테마 배경, "SHINAN ECO SYSTEM" 브랜딩, Spring Security FormLogin</div></div>
+        <ul class="content-list">
+            <li>Spring Security 기반 폼 로그인</li>
+            <li>비밀번호 찾기 모달 (이메일 임시 비밀번호 발송)</li>
+            <li>역할별 리다이렉션 (ADMIN &rarr; 대시보드, USER &rarr; 마이페이지)</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.2 회원가입 화면</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/02_signup.png" alt="회원가입"><div class="screenshot-caption">회원가입 - 그린 테마, 이메일/비밀번호/이름/연락처/생년월일/주소/은행계좌</div></div>
+        <ul class="content-list">
+            <li>이메일 ID, 비밀번호 (8자 이상), 이름, 연락처</li>
+            <li>생년월일 입력 시 나이 자동 계산</li>
+            <li>주소 검색 (우편번호), 은행 계좌 정보</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.3 대시보드</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/03_dashboard.png" alt="대시보드"><div class="screenshot-caption">대시보드 - 좌측 사이드바, 4 요약 카드, 월간 캘린더, 주간 스케줄, 인원 현황</div></div>
+        <ul class="content-list">
+            <li>요약 카드 4종 (이번 달 매출, 미수금, 이번 달 스케줄, 총 고객)</li>
+            <li>월간 캘린더 + 주간 스케줄 뷰</li>
+            <li>총 인원 현황, 휴일 인원</li>
+            <li>일일 스케줄 테이블 (날짜, 고객사, 시간, 작업, 배정인력)</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.4 인원 현황 (근로자 목록)</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/04_person_list.png" alt="인원현황"><div class="screenshot-caption">인원 현황 - 근로자 테이블, 국가별 컬러 뱃지 (스리랑카/태국/베트남), 검색/필터, Excel</div></div>
+        <div class="country-badges">
+            <span class="country-badge vietnam">&#127483;&#127475; 베트남</span>
+            <span class="country-badge srilanka">&#127473;&#127472; 스리랑카</span>
+            <span class="country-badge thailand">&#127481;&#127469; 태국</span>
+            <span class="country-badge korea">&#127472;&#127479; 대한민국</span>
+        </div>
+        <ul class="content-list">
+            <li>근로자 리스트 (닉네임, 국가, 연락처, 숙소, 비고)</li>
+            <li>국가별 컬러 뱃지 표시</li>
+            <li>QueryDSL 기반 동적 검색 (국가/성별/키워드)</li>
+            <li>페이지네이션, Excel 내보내기</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.5 인원 추가 (근로자 등록)</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/05_person_add.png" alt="인원추가"><div class="screenshot-caption">인원 추가 - 국적/여권번호/영문이름/성별/생년월일, 한국어 닉네임, 주소, 계좌, 여권사진</div></div>
+        <ul class="content-list">
+            <li>여권번호 국가별 고유성 검증 (AJAX 실시간 중복 체크)</li>
+            <li>프로필 이미지 업로드 (UUID 파일명, 최대 10MB)</li>
+            <li>한국어 닉네임, 한국 주소, 은행 계좌 정보</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.6 고객 관리 (고객사 목록)</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/06_client_list.png" alt="고객관리"><div class="screenshot-caption">고객 관리 - 고객사 목록, 미입금/입금완료 뱃지, 월별 이용현황, 총이용금액, 날짜 필터</div></div>
+        <ul class="content-list">
+            <li>Native SQL 기반 이용 통계 자동 집계 (이용 횟수, 누적 비용, 미결제 금액)</li>
+            <li>미입금/입금완료 상태 뱃지</li>
+            <li>검색, 날짜 범위 필터, 저장된 필터</li>
+            <li>Excel 다운로드</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.7 고객 등록</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/07_client_add.png" alt="고객등록"><div class="screenshot-caption">고객 등록 - 기본 정보 (고객명, 연락처, 비고), 작업 주소 목록 (동적 추가/삭제)</div></div>
+        <ul class="content-list">
+            <li>기본 정보 입력 (고객/회사명, 연락처, 비고/상세 내용)</li>
+            <li>연락처 중복확인 버튼</li>
+            <li>작업 주소 목록 (동적 추가/삭제 UI)</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.8 근태 관리 (출근 현황)</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/08_attendance_list.png" alt="근태관리"><div class="screenshot-caption">근태 관리 - 닉네임, 국가 뱃지, 성별, 총 근무 시간, 총 급여(예상), 검색 필터, Excel</div></div>
+        <ul class="content-list">
+            <li>기간별 출근 현황 조회</li>
+            <li>근로자별 총 근무 시간 자동 계산</li>
+            <li>성별 일당 기반 급여 자동 계산</li>
+            <li>저장된 필터, Excel 다운로드</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.9 일정 등록 (스케줄 등록)</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/09_schedule_register.png" alt="일정등록"><div class="screenshot-caption">일정 등록 - 날짜/고객/주소/시간/작업형태, 남성 140,000 / 여성 130,000 단가, 총비용 자동 계산</div></div>
+        <ul class="content-list">
+            <li>기본 작업 정보: 날짜, 고객명(검색), 작업 주소(선택), 작업 시간(+/- 버튼)</li>
+            <li>총 시간 예상 자동 계산 (예: 08:00~17:00 = 총 9시간)</li>
+            <li>작업 형태 (양파 작업, 마늘 파종 등)</li>
+            <li>남/여 인원별 단가 설정, 총 청구 금액 자동 계산</li>
+            <li>미입금/입금완료 상태 선택</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.10 일정 등록 - 직원 선택 팝업</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/10_schedule_scheduleRegister.png" alt="직원선택"><div class="screenshot-caption">직원 선택 팝업 - 체크박스 다중 선택, 이름/국적/나이/연락처/주소, 성별 뱃지</div></div>
+        <ul class="content-list">
+            <li>가용 근로자 자동 필터링 (시간 중복 배정 방지)</li>
+            <li>체크박스 다중 선택</li>
+            <li>이름/숙소 검색 기능</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>6.11 마이페이지</h3>
+        <div class="screenshot-wrap"><img src="../screenshot/11_mypage.png" alt="마이페이지"><div class="screenshot-caption">마이페이지 - 프로필 사진, 이름/이메일/생년월일/나이(자동), 은행 정보, 비밀번호 변경</div></div>
+        <ul class="content-list">
+            <li>기본 계정 정보: 프로필 사진, 이름, 아이디(이메일), 생년월일, 나이(자동 계산)</li>
+            <li>금융 정보 수정: 은행 선택, 계좌번호</li>
+            <li>연락처 수정, 비밀번호 변경</li>
+        </ul>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 7. API 설계 ===== -->
+<div class="section" id="sec7">
+    <div class="section-header">
+        <div class="section-num">7</div>
+        <div class="section-title">API 설계</div>
+    </div>
+
+    <div class="subsection">
+        <h3>7.1 REST API 엔드포인트</h3>
+        <table>
+            <thead><tr><th>모듈</th><th>메서드</th><th>URL</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td>회원</td><td>POST</td><td><code>/api/members/join</code></td><td>회원가입</td></tr>
+                <tr><td>회원</td><td>POST</td><td><code>/login</code></td><td>로그인</td></tr>
+                <tr><td>회원</td><td>POST</td><td><code>/api/members/find-password</code></td><td>비밀번호 찾기</td></tr>
+                <tr><td>회원</td><td>PUT</td><td><code>/api/members/update</code></td><td>프로필 수정</td></tr>
+                <tr><td>회원</td><td>PUT</td><td><code>/api/members/change-password</code></td><td>비밀번호 변경</td></tr>
+                <tr><td>근로자</td><td>GET</td><td><code>/api/persons</code></td><td>근로자 목록 (페이징)</td></tr>
+                <tr><td>근로자</td><td>GET</td><td><code>/api/persons/{id}</code></td><td>근로자 상세</td></tr>
+                <tr><td>근로자</td><td>POST</td><td><code>/api/persons</code></td><td>근로자 등록</td></tr>
+                <tr><td>근로자</td><td>PUT</td><td><code>/api/persons/{id}</code></td><td>근로자 수정</td></tr>
+                <tr><td>근로자</td><td>DELETE</td><td><code>/api/persons/{id}</code></td><td>근로자 삭제</td></tr>
+                <tr><td>근로자</td><td>GET</td><td><code>/api/persons/check-passport</code></td><td>여권번호 중복확인</td></tr>
+                <tr><td>고객사</td><td>GET</td><td><code>/api/clients</code></td><td>고객사 목록</td></tr>
+                <tr><td>고객사</td><td>POST</td><td><code>/api/clients</code></td><td>고객사 등록</td></tr>
+                <tr><td>고객사</td><td>PUT</td><td><code>/api/clients/{id}</code></td><td>고객사 수정</td></tr>
+                <tr><td>고객사</td><td>DELETE</td><td><code>/api/clients/{id}</code></td><td>고객사 삭제</td></tr>
+                <tr><td>고객사</td><td>GET</td><td><code>/api/clients/{id}/schedules</code></td><td>스케줄 이력</td></tr>
+                <tr><td>스케줄</td><td>GET</td><td><code>/api/schedules</code></td><td>스케줄 목록</td></tr>
+                <tr><td>스케줄</td><td>POST</td><td><code>/api/schedules</code></td><td>스케줄 등록</td></tr>
+                <tr><td>스케줄</td><td>PUT</td><td><code>/api/schedules/{id}</code></td><td>스케줄 수정</td></tr>
+                <tr><td>스케줄</td><td>DELETE</td><td><code>/api/schedules/{id}</code></td><td>스케줄 삭제</td></tr>
+                <tr><td>스케줄</td><td>PATCH</td><td><code>/api/schedules/{id}/payment-status</code></td><td>결제 상태 변경</td></tr>
+                <tr><td>스케줄</td><td>GET</td><td><code>/api/schedules/available-persons</code></td><td>가용 근로자 조회</td></tr>
+                <tr><td>출근</td><td>GET</td><td><code>/api/attendance</code></td><td>출근 현황</td></tr>
+                <tr><td>출근</td><td>GET</td><td><code>/api/attendance/person/{id}</code></td><td>상세 출근 기록</td></tr>
+                <tr><td>대시보드</td><td>GET</td><td><code>/api/dashboard/stats</code></td><td>대시보드 통계</td></tr>
+                <tr><td>내보내기</td><td>GET</td><td><code>/api/export/persons</code></td><td>근로자 Excel</td></tr>
+                <tr><td>내보내기</td><td>GET</td><td><code>/api/export/schedules</code></td><td>스케줄 Excel</td></tr>
+                <tr><td>내보내기</td><td>GET</td><td><code>/api/export/attendance</code></td><td>출근 Excel</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 8. 보안 설계 ===== -->
+<div class="section" id="sec8">
+    <div class="section-header">
+        <div class="section-num">8</div>
+        <div class="section-title">보안 설계</div>
+    </div>
+
+    <div class="subsection">
+        <h3>8.1 인증 방식</h3>
+        <table>
+            <thead><tr><th>항목</th><th>설정</th></tr></thead>
+            <tbody>
+                <tr><td>인증 방식</td><td>Spring Security Form Login</td></tr>
+                <tr><td>비밀번호 암호화</td><td>BCrypt (강도: 10)</td></tr>
+                <tr><td>세션 관리</td><td>Spring Session (30분 타임아웃)</td></tr>
+                <tr><td>CSRF</td><td>API 요청 비활성화</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>8.2 URL 보안 패턴</h3>
+        <div class="code-block"><span class="key">/login, /signup, /api/members/join</span>  &rarr; 모두 허용
+<span class="key">/api/**, /dashboard, /person/**, /client/**, /schedule/**</span>  &rarr; ADMIN 권한
+<span class="key">/mypage/**</span>  &rarr; 인증된 사용자
+<span class="key">/uploads/**</span>  &rarr; 정적 리소스 (모두 허용)</div>
+    </div>
+
+    <div class="subsection">
+        <h3>8.3 권한별 접근 제어</h3>
+        <table>
+            <thead><tr><th>기능</th><th>ADMIN</th><th>USER</th><th>Guest</th></tr></thead>
+            <tbody>
+                <tr><td>근로자 관리</td><td class="check">O</td><td>-</td><td>-</td></tr>
+                <tr><td>고객사 관리</td><td class="check">O</td><td>-</td><td>-</td></tr>
+                <tr><td>스케줄 관리</td><td class="check">O</td><td>-</td><td>-</td></tr>
+                <tr><td>출근/급여 관리</td><td class="check">O</td><td>-</td><td>-</td></tr>
+                <tr><td>대시보드</td><td class="check">O</td><td>-</td><td>-</td></tr>
+                <tr><td>마이페이지</td><td class="check">O</td><td class="check">O</td><td>-</td></tr>
+                <tr><td>로그인/회원가입</td><td>-</td><td>-</td><td class="check">O</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>8.4 데이터 보호</h3>
+        <div class="grid grid-3">
+            <div class="card"><h4>SQL Injection 방지</h4><p>JPA/Hibernate 파라미터 바인딩으로 원천 차단</p></div>
+            <div class="card"><h4>XSS 방어</h4><p>Thymeleaf 기본 이스케이프 처리</p></div>
+            <div class="card"><h4>파일 보안</h4><p>UUID 기반 파일명으로 경로 추측 방지</p></div>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 9. 유스케이스 분석 ===== -->
+<div class="section" id="sec9">
+    <div class="section-header">
+        <div class="section-num">9</div>
+        <div class="section-title">유스케이스 분석</div>
+    </div>
+
+    <div class="subsection">
+        <h3>9.1 액터 정의</h3>
+        <table>
+            <thead><tr><th>액터</th><th>설명</th><th>권한</th></tr></thead>
+            <tbody>
+                <tr><td>관리자 (Admin)</td><td>시스템의 모든 기능 사용</td><td>회원, 근로자, 고객사, 스케줄, 출근 관리 전체</td></tr>
+                <tr><td>일반 사용자 (User)</td><td>마이페이지만 접근</td><td>프로필 조회/수정, 비밀번호 변경</td></tr>
+                <tr><td>비회원 (Guest)</td><td>로그인 전</td><td>로그인, 회원가입, 비밀번호 찾기</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>9.2 핵심 유스케이스</h3>
+        <table>
+            <thead><tr><th>ID</th><th>유스케이스</th><th>액터</th><th>구현 상태</th></tr></thead>
+            <tbody>
+                <tr><td>UC-MEM-001</td><td>회원가입</td><td>비회원</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-MEM-002</td><td>로그인</td><td>비회원</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-MEM-003</td><td>비밀번호 찾기</td><td>비회원</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-PER-001</td><td>근로자 목록 조회</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-PER-003</td><td>근로자 등록</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-CLI-001</td><td>고객사 목록 조회</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-CLI-002</td><td>고객사 등록</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-SCH-001</td><td>스케줄 등록</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-ATT-001</td><td>출근 현황 조회</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+                <tr><td>UC-DSH-001</td><td>대시보드</td><td>관리자</td><td class="check">&#10003; 완료</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>9.3 Include/Extend 관계</h3>
+        <table>
+            <thead><tr><th>기반 유스케이스</th><th>관계</th><th>유스케이스</th></tr></thead>
+            <tbody>
+                <tr><td>근로자 등록</td><td>&laquo;include&raquo;</td><td>여권번호 중복확인, 이미지 업로드</td></tr>
+                <tr><td>스케줄 등록</td><td>&laquo;include&raquo;</td><td>고객사 선택, 가용근로자 조회, 총비용 계산</td></tr>
+                <tr><td>출근 현황</td><td>&laquo;include&raquo;</td><td>기간 설정, 근로자별 집계, 급여 계산</td></tr>
+                <tr><td>로그인</td><td>&laquo;extend&raquo;</td><td>비밀번호 찾기 (비밀번호를 잊은 경우)</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 10. 테스트 결과 ===== -->
+<div class="section" id="sec10">
+    <div class="section-header">
+        <div class="section-num">10</div>
+        <div class="section-title">테스트 결과</div>
+    </div>
+
+    <div class="subsection">
+        <h3>10.1 테스트 케이스 현황</h3>
+        <div class="grid grid-2">
+            <div>
+                <table>
+                    <thead><tr><th>구분</th><th>수량</th></tr></thead>
+                    <tbody>
+                        <tr><td>회원 관리</td><td>10개</td></tr>
+                        <tr><td>근로자 관리</td><td>9개</td></tr>
+                        <tr><td>고객사 관리</td><td>5개</td></tr>
+                        <tr><td>스케줄 관리</td><td>7개</td></tr>
+                        <tr><td>출근/급여 관리</td><td>3개</td></tr>
+                        <tr><td>권한 테스트</td><td>3개</td></tr>
+                        <tr><td><strong>총계</strong></td><td><strong>37개</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div>
+                <table>
+                    <thead><tr><th>우선순위</th><th>수량</th></tr></thead>
+                    <tbody>
+                        <tr><td style="color:var(--danger);font-weight:600;">높음</td><td>22개</td></tr>
+                        <tr><td style="color:var(--warning);font-weight:600;">중간</td><td>15개</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="subsection">
+        <h3>10.2 주요 검증 항목</h3>
+        <ul class="content-list">
+            <li>회원가입/로그인 정상 동작 및 오류 처리</li>
+            <li>여권번호 중복 체크 (국가별 고유성)</li>
+            <li>근로자 CRUD 및 검색/필터/페이징</li>
+            <li>고객사 다중 작업 주소 등록</li>
+            <li>스케줄 등록 시 가용 근로자 필터링 (시간 중복 방지)</li>
+            <li>결제 상태 변경 및 미결제 금액 집계</li>
+            <li>급여 계산 정확성 (성별 일당 적용)</li>
+            <li>ADMIN/USER/Guest 역할별 접근 제어</li>
+        </ul>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 11. 비기능 요구사항 충족 ===== -->
+<div class="section" id="sec11">
+    <div class="section-header">
+        <div class="section-num">11</div>
+        <div class="section-title">비기능 요구사항 충족</div>
+    </div>
+
+    <div class="subsection">
+        <h3>11.1 성능</h3>
+        <table>
+            <thead><tr><th>항목</th><th>기준</th><th>달성</th></tr></thead>
+            <tbody>
+                <tr><td>페이지 로딩</td><td>3초 이내</td><td class="check">&#10003;</td></tr>
+                <tr><td>API 응답 시간</td><td>2초 이내</td><td class="check">&#10003;</td></tr>
+                <tr><td>검색 응답</td><td>1초 이내 (100건 기준)</td><td class="check">&#10003;</td></tr>
+                <tr><td>동시 접속</td><td>20명 이상</td><td class="check">&#10003;</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>11.2 보안</h3>
+        <table>
+            <thead><tr><th>항목</th><th>달성</th></tr></thead>
+            <tbody>
+                <tr><td>BCrypt 비밀번호 암호화</td><td class="check">&#10003;</td></tr>
+                <tr><td>30분 무활동 자동 로그아웃</td><td class="check">&#10003;</td></tr>
+                <tr><td>역할 기반 URL 접근 제어</td><td class="check">&#10003;</td></tr>
+                <tr><td>SQL Injection 방지 (JPA)</td><td class="check">&#10003;</td></tr>
+                <tr><td>XSS 방지 (Thymeleaf)</td><td class="check">&#10003;</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>11.3 사용성</h3>
+        <table>
+            <thead><tr><th>항목</th><th>달성</th></tr></thead>
+            <tbody>
+                <tr><td>Chrome/Firefox/Edge 지원</td><td class="check">&#10003;</td></tr>
+                <tr><td>1280x720 이상 해상도</td><td class="check">&#10003;</td></tr>
+                <tr><td>한국어 UI</td><td class="check">&#10003;</td></tr>
+                <tr><td>10가지 색상 테마</td><td class="check">&#10003;</td></tr>
+                <tr><td>다크 모드</td><td class="check">&#10003;</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 12. 테마 시스템 ===== -->
+<div class="section" id="sec12">
+    <div class="section-header">
+        <div class="section-num">12</div>
+        <div class="section-title">테마 시스템</div>
+    </div>
+
+    <div class="subsection">
+        <h3>12.1 10가지 색상 테마</h3>
+        <p>CSS Variables 기반으로 일관된 스타일링을 구현하며, LocalStorage에 사용자 설정을 저장합니다.</p>
+        <div class="theme-chips">
+            <span class="theme-chip" style="background:#4CAF50;" title="Green"></span>
+            <span class="theme-chip" style="background:#2196F3;" title="Blue"></span>
+            <span class="theme-chip" style="background:#9C27B0;" title="Purple"></span>
+            <span class="theme-chip" style="background:#FF9800;" title="Orange"></span>
+            <span class="theme-chip" style="background:#E91E63;" title="Pink"></span>
+            <span class="theme-chip" style="background:#009688;" title="Teal"></span>
+            <span class="theme-chip" style="background:#3F51B5;" title="Indigo"></span>
+            <span class="theme-chip" style="background:#F44336;" title="Red"></span>
+            <span class="theme-chip" style="background:#00BCD4;" title="Cyan"></span>
+            <span class="theme-chip" style="background:#FFC107;" title="Amber"></span>
+        </div>
+        <table>
+            <thead><tr><th>테마</th><th>Primary 색상</th><th>특징</th></tr></thead>
+            <tbody>
+                <tr><td>Green (기본)</td><td style="color:#4CAF50;font-weight:700;">&#9632; #4CAF50</td><td>자연/친환경 느낌의 기본 테마</td></tr>
+                <tr><td>Blue</td><td style="color:#2196F3;font-weight:700;">&#9632; #2196F3</td><td>깔끔하고 신뢰감 있는 비즈니스 테마</td></tr>
+                <tr><td>Purple</td><td style="color:#9C27B0;font-weight:700;">&#9632; #9C27B0</td><td>고급스러운 느낌</td></tr>
+                <tr><td>Orange</td><td style="color:#FF9800;font-weight:700;">&#9632; #FF9800</td><td>활기찬 에너지</td></tr>
+                <tr><td>Pink</td><td style="color:#E91E63;font-weight:700;">&#9632; #E91E63</td><td>부드럽고 따뜻한 느낌</td></tr>
+                <tr><td>Teal</td><td style="color:#009688;font-weight:700;">&#9632; #009688</td><td>안정적이고 차분한 느낌</td></tr>
+                <tr><td>Indigo</td><td style="color:#3F51B5;font-weight:700;">&#9632; #3F51B5</td><td>전문적인 느낌</td></tr>
+                <tr><td>Red</td><td style="color:#F44336;font-weight:700;">&#9632; #F44336</td><td>강렬한 인상</td></tr>
+                <tr><td>Cyan</td><td style="color:#00BCD4;font-weight:700;">&#9632; #00BCD4</td><td>시원한 느낌</td></tr>
+                <tr><td>Amber</td><td style="color:#FFC107;font-weight:700;">&#9632; #FFC107</td><td>따뜻한 골드</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>12.2 다크 모드</h3>
+        <div class="grid grid-2">
+            <div class="card">
+                <h4>라이트 모드</h4>
+                <ul class="content-list">
+                    <li>밝은 배경, 어두운 텍스트</li>
+                    <li>기본 모드</li>
+                    <li>일반 업무 환경</li>
+                </ul>
+            </div>
+            <div class="card" style="background:#1a1a2e;color:#e0e0e0;border-color:#333;">
+                <h4 style="color:#81C784;">다크 모드</h4>
+                <ul class="content-list">
+                    <li>어두운 배경, 밝은 텍스트</li>
+                    <li>야간 작업 시 눈 피로 감소</li>
+                    <li>LocalStorage에 설정 유지</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 13. 프로젝트 통계 ===== -->
+<div class="section" id="sec13">
+    <div class="section-header">
+        <div class="section-num">13</div>
+        <div class="section-title">프로젝트 통계</div>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="stat-card"><div class="stat-number">50+</div><div class="stat-label">Java 클래스</div></div>
+        <div class="stat-card"><div class="stat-number">15+</div><div class="stat-label">HTML 템플릿</div></div>
+        <div class="stat-card"><div class="stat-number">6</div><div class="stat-label">주요 모듈</div></div>
+        <div class="stat-card"><div class="stat-number">25+</div><div class="stat-label">REST API</div></div>
+        <div class="stat-card"><div class="stat-number">9</div><div class="stat-label">DB 테이블</div></div>
+        <div class="stat-card"><div class="stat-number">37</div><div class="stat-label">테스트 케이스</div></div>
+    </div>
+
+    <div class="highlight" style="margin-top:24px;">
+        <strong>6개 핵심 모듈:</strong> 회원 관리, 근로자 관리, 고객사 관리, 스케줄 관리, 출근/급여 관리, 대시보드
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 14. 기대 효과 ===== -->
+<div class="section" id="sec14">
+    <div class="section-header">
+        <div class="section-num">14</div>
+        <div class="section-title">기대 효과</div>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="feature-card">
+            <div class="feature-icon">&#9889;</div>
+            <h4>업무 효율화</h4>
+            <p>수기 관리 대비 80% 이상 시간 단축, 실시간 가용성 확인으로 중복 배정 오류 제거</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128202;</div>
+            <h4>데이터 기반 의사결정</h4>
+            <p>고객사별 이용 현황 분석, 미결제 금액 추적, 대시보드 실시간 현황 파악</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128193;</div>
+            <h4>정보 통합 관리</h4>
+            <p>분산된 인력 정보를 하나의 시스템으로 통합, Excel 내보내기 데이터 활용</p>
+        </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:0;">
+        <div class="feature-card">
+            <div class="feature-icon">&#128176;</div>
+            <h4>급여 계산 자동화</h4>
+            <p>성별별 일당 기반 자동 계산으로 오류 감소, 정산 투명성 확보</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128274;</div>
+            <h4>보안 강화</h4>
+            <p>Spring Security 기반 접근 제어로 개인 정보 보호 및 데이터 무결성 보장</p>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== 15. 결론 및 향후 계획 ===== -->
+<div class="section" id="sec15">
+    <div class="section-header">
+        <div class="section-num">15</div>
+        <div class="section-title">결론 및 향후 계획</div>
+    </div>
+
+    <div class="subsection">
+        <h3>15.1 프로젝트 성과</h3>
+        <div class="highlight">
+            ShinanEco는 외국인 근로자 인력 관리의 핵심 과제인 <strong>정보 분산</strong>, <strong>일정 중복</strong>, <strong>급여 오류</strong>, <strong>결제 추적</strong>을 해결하기 위해 개발된 종합 인력 관리 시스템입니다.
+        </div>
+        <ul class="content-list">
+            <li>Spring Boot 3.5.7, Spring Security, JPA + QueryDSL, MySQL 8.0 등 검증된 기술 스택 활용</li>
+            <li>4주 개발 기간 동안 <strong>6개 핵심 모듈</strong>과 <strong>25개 이상 REST API</strong> 구현</li>
+            <li><strong>37개 테스트 케이스</strong>를 통해 기능의 정확성과 보안 검증</li>
+            <li><strong>10가지 색상 테마 + 다크 모드</strong> 사용자 친화적 UI 제공</li>
+            <li>가용 근로자 자동 필터링으로 시간 중복 배정 원천 방지</li>
+            <li>성별별 일당 기반 급여 자동 계산 및 결제 상태 실시간 추적</li>
+        </ul>
+    </div>
+
+    <div class="subsection">
+        <h3>15.2 향후 개선 방향</h3>
+        <table>
+            <thead><tr><th>기간</th><th>계획</th></tr></thead>
+            <tbody>
+                <tr><td style="font-weight:600;color:var(--primary);">단기 (1개월)</td><td>모바일 반응형 UI 개선, 출근 QR 체크인 기능, SMS/푸시 알림 연동</td></tr>
+                <tr><td style="font-weight:600;color:var(--info);">중기 (3개월)</td><td>모바일 앱 개발, 다국어 지원 (영어, 베트남어 등), 급여 명세서 자동 생성</td></tr>
+                <tr><td style="font-weight:600;color:var(--warning);">장기 (6개월)</td><td>AI 기반 근로자 매칭 추천, 통계 대시보드 강화, 외부 회계 시스템 연동</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="subsection">
+        <h3>15.3 부록 - 문서 목록</h3>
+        <table>
+            <thead><tr><th>문서</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td>REQUIREMENTS.md</td><td>요구사항 정의서 (v1.1)</td></tr>
+                <tr><td>FUNCTIONAL_SPECIFICATION.md</td><td>기능 명세서 (v1.1)</td></tr>
+                <tr><td>TECH_STACK.md</td><td>기술 스택</td></tr>
+                <tr><td>USE_CASES.md</td><td>유스케이스 명세서 (v1.1)</td></tr>
+                <tr><td>USE_CASE_DIAGRAM.md</td><td>유스케이스 다이어그램 (v1.1)</td></tr>
+                <tr><td>SCREEN_DESIGN.md</td><td>화면 설계서 (v1.1)</td></tr>
+                <tr><td>TEST_CASES.md</td><td>테스트 케이스 (v1.1)</td></tr>
+                <tr><td>PRESENTATION.md</td><td>시연 발표 자료</td></tr>
+                <tr><td>DEMO_SCRIPT.md</td><td>시연 스크립트</td></tr>
+                <tr><td>presentation.html</td><td>프레젠테이션 (HTML)</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ======================== FOOTER ======================== -->
+<div class="footer">
+    <p style="font-size:2rem;margin-bottom:10px;">&#127793;</p>
+    <p><strong>SHINAN ECO</strong> - Smart Workforce Management System</p>
+    <p style="margin-top:6px;font-size:0.85rem;">외국인 근로자 인력 관리를 하나의 시스템으로 &#127807;</p>
+</div>
+
+</body>
+</html>

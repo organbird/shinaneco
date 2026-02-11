@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>근태 관리 - 신안에코</title>
+    <script src="/js/themeInit.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.17.4/dist/xlsx.full.min.js"></script>
+	<link rel="stylesheet" href="/css/ecoStyle.css">
+	<link rel="stylesheet" href="/css/attendanceList.css">
+	<link rel="icon" type="image/x-icon" href="/images/shinanEco.png">
+	<script src="/js/responsive.js" defer></script>
+	<script src="/js/themeSelector.js" defer></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-area">SHINAN ECO</div>
+            <ul class="menu-list">
+                <li class="menu-item"><a href="/dashboard" class="menu-link"><i
+                            class="fas fa-home menu-icon"></i> 메인홈</a></li>
+                <li class="menu-item active"><a href="#" class="menu-link"><i class="fas fa-users"></i> 인력관리</a>
+                    <ul class="submenu">
+                    	<li><a href="/person/list" class="submenu-link">* 인원현황</a></li>
+                        <li><a href="/person/add" class="submenu-link">* 인원등록</a></li>
+                        
+                        <li><a href="#" class="submenu-link active">* 근태관리</a></li>
+                    </ul>
+                </li>
+                
+                <li class="menu-item"><a href="/client/list" class="menu-link"><i class="fas fa-building"></i>고객관리</a>
+                	<ul class="submenu">
+                		<li><a href="/client/list" class="submenu-link"> * 고객현황</a></li>
+						<li><a href="/client/add" class="submenu-link"> * 고객등록</a></li>
+					</ul>
+				</li>				
+                <li class="menu-item"><a href="/mypage/mypage" class="menu-link"><i class="fas fa-user-cog"></i> 마이페이지</a>
+                	<ul class="submenu">
+						<li><a href="/mypage/mypage" class="submenu-link">* 정보수정</a></li>
+					</ul>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="page-title">
+                    근태 관리 <span>Attendance Management</span>
+                </div>
+                <a href="/logout" class="btn-logout">로그아웃</a>
+            </header>
+
+            <div class="page-inner">
+                <div class="list-container">
+                    <div class="list-panel">
+                        <div class="list-header">
+                            <h2>인력 근태 목록 (Attendance List)</h2>
+                            <div class="header-actions">
+                                <button type="button" class="btn-info" onclick="exportToExcel()">
+                                    <i class="fas fa-file-excel"></i> Excel 다운로드
+                                </button>
+                                <!-- 필터 저장/불러오기 -->
+                                <div class="filter-save-group">
+                                    <select class="custom-select" id="savedFilterSelect" onchange="loadSavedFilter()">
+                                        <option value="">저장된 필터</option>
+                                    </select>
+                                    <button type="button" class="btn-warning btn-icon" onclick="saveCurrentFilter()" title="필터 저장">
+                                        <i class="fas fa-save"></i>
+                                    </button>
+                                    <button type="button" class="btn-danger btn-icon" onclick="deleteCurrentFilter()" title="필터 삭제">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="search-area">
+                            <div class="search-row-1">
+                                <input type="text" id="searchName" placeholder="🔍 이름 (닉네임, 영문) 검색"
+                                    onkeyup="filterTable()">
+
+                                <select id="searchCountry" class="custom-select" onchange="filterTable()">
+                                    <option value="">국가 전체</option>
+                                    <option value="베트남">베트남</option>
+                                    <option value="태국">태국</option>
+                                    <option value="대한민국">대한민국</option>
+                                </select>
+                                <select id="searchGender" class="custom-select" onchange="filterTable()">
+                                    <option value="">성별 전체</option>
+                                    <option value="Male">남</option>
+                                    <option value="Female">여</option>
+                                </select>
+                                <input type="text" id="searchAddress" placeholder="🏠 숙소 검색" onkeyup="filterTable()">
+                            </div>
+
+                            <div class="date-input-group">
+                                <input type="date" id="startDate" onchange="filterTable()">
+                                <span>~</span>
+                                <input type="date" id="endDate" onchange="filterTable()">
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="styled-table">
+                                <thead>
+                                    <tr>
+                                        <th>번호</th>
+                                        <th>닉네임</th>
+                                        <th>국가</th>
+                                        <th>성별</th>
+                                        <th>총 근무 시간</th>
+                                        <th>총 급여 (예상)</th>
+                                        <th>근태 상세</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="attendanceDetailModal">
+        <div class="modal-content">
+            <button type="button" class="btn-close-modal" onclick="toggleModal(false)"><i
+                    class="fas fa-times"></i></button>
+
+            <div class="modal-title" id="modalTitle"></div>
+
+            <div id="modalDetailContent">
+                <table class="weekly-table">
+                    <thead>
+                        <tr>
+                            <th>날짜</th>
+                            <th>작업명</th>
+                            <th>고객사</th>
+                            <th>시작</th>
+                            <th>종료</th>
+                            <th>총 시간</th>
+                            <th>일당 (단가)</th>
+                            <th>일 급여</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailTableBody">
+                    </tbody>
+                    <tfoot>
+                        <tr onclick="downloadWeeklyExcel()">
+                            <td colspan="5" style="cursor: pointer;">주간 합계 (클릭 시 엑셀 다운로드)</td>
+                            <td id="detailTotalHours"></td>
+                            <td>-</td>
+                            <td id="detailTotalSalary"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-action" onclick="downloadWeeklyExcel()"><i
+                        class="fas fa-file-excel"></i> 주간 내역 다운로드</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ====================================================================
+        // I. 전역 변수 및 API 호출 함수 정의
+        // ====================================================================
+
+        let currentFilteredData = []; // 현재 필터링된 근태 요약 DTO 목록
+        let lastSelectedWorkerDetails = []; // 현재 모달에 표시된 상세 내역 DTO 목록
+
+        /**
+         * 기간별 근태 요약 목록을 API에서 가져옵니다.
+         */
+        async function fetchAttendanceSummary(startDate, endDate) {
+            const url = `/api/attendance/summary?startDate=${startDate}&endDate=${endDate}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`Summary API response not OK: ${response.status}`);
+                return await response.json(); // AttendanceSummaryDTO[] 반환
+            } catch (error) {
+                console.error("근태 요약 로드 실패:", error);
+                return [];
+            }
+        }
+
+        /**
+         * 특정 작업자의 상세 근무 내역을 API에서 가져옵니다.
+         */
+        async function fetchAttendanceDetails(personId, startDate, endDate) {
+            const url = `/api/attendance/details/${personId}?startDate=${startDate}&endDate=${endDate}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`Details API response not OK: ${response.status}`);
+                return await response.json(); // AttendanceDetailDTO[] 반환
+            } catch (error) {
+                console.error("근태 상세 로드 실패:", error);
+                return [];
+            }
+        }
+
+
+        // ====================================================================
+        // II. 초기화 및 데이터 처리
+        // ====================================================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 날짜 검색 필드 기본값 설정 (현재 달의 1일부터 말일까지)
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+            const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
+
+            document.getElementById('startDate').value = firstDayOfMonth;
+            document.getElementById('endDate').value = lastDayOfMonth;
+
+            // 초기 데이터 로드 시작
+            filterTable();
+        });
+
+        // 데이터 정렬 함수: 1. 국가별 2. 성별(남 먼저)
+        function sortData(data) {
+            return data.sort((a, b) => {
+                // 1. 국가 정렬 (가나다순)
+                if (a.country < b.country) return -1;
+                if (a.country > b.country) return 1;
+
+                // 2. 성별 정렬 (남성 먼저)
+                if (a.gender === '남' && b.gender === '여') return -1;
+                if (a.gender === '여' && b.gender === '남') return 1;
+
+                return 0;
+            });
+        }
+
+        // ====================================================================
+        // III. 테이블 목록 관리 (Summary)
+        // ====================================================================
+
+        // 테이블 검색 필터 (API 호출을 포함하도록 수정)
+        async function filterTable() {
+            // 1. UI 필터 값 가져오기
+            const nameFilter = document.getElementById('searchName').value.toUpperCase();
+            const countryFilter = document.getElementById('searchCountry').value.toUpperCase();
+            const genderFilter = document.getElementById('searchGender').value.toUpperCase();
+            const addressFilter = document.getElementById('searchAddress').value.toUpperCase(); 
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            const tbody = document.getElementById('attendanceTableBody');
+            
+            // 날짜가 모두 선택되지 않은 경우 API 호출을 막습니다.
+            if (!startDate || !endDate) {
+                 tbody.innerHTML = `<tr><td colspan="7" style="color: var(--stats-unpaid-start); text-align: center; padding: 20px;">시작일과 종료일을 모두 선택해야 근태 목록을 조회할 수 있습니다.</td></tr>`;
+                 currentFilteredData = [];
+                 return;
+            }
+            
+            // 로딩 상태 표시
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> 데이터를 로드하는 중...</td></tr>`;
+
+            // 2. API 호출 (날짜 기반 필터링은 백엔드에서 처리됨)
+            const summaryData = await fetchAttendanceSummary(startDate, endDate);
+
+            // 3. 클라이언트 측 UI 필터링 (이름, 국가, 성별, 숙소)
+            let filteredData = summaryData.filter(person => {
+                // `totalHours`가 null인 경우는 근무 내역이 없는 경우로 간주하고 필터링에서 제외할 수 있지만,
+                // 백엔드에서 COALESCE(SUM(..), 0) 처리했으므로 0으로 가정합니다.
+                
+                const nameMatch = person.nickname.toUpperCase().includes(nameFilter);
+                const countryMatch = countryFilter === "" || person.country.toUpperCase() === countryFilter;
+                const genderMatch = genderFilter === "" || person.gender.toUpperCase() === genderFilter;
+                // DTO에 address가 포함되어 있다고 가정합니다.
+                const addressMatch = addressFilter === "" || (person.address && person.address.toUpperCase().includes(addressFilter)); 
+
+                return nameMatch && countryMatch && genderMatch && addressMatch;
+            });
+
+            // 4. 테이블 렌더링
+            renderTable(sortData(filteredData));
+        }
+
+        // 테이블 동적 렌더링
+        function renderTable(data) {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-muted); text-align: center; padding: 20px;">검색 조건에 맞는 근태 데이터가 없습니다.</td></tr>`;
+                currentFilteredData = [];
+                return;
+            }
+
+            data.forEach((person, index) => {
+                const countryBadge = `<span class="table-status-badge status-${person.country}">${person.country}</span>`;
+                
+                const genderText = person.gender === 'Male' ? '남' : '여';
+                const genderClass = genderText === '남' ? 'gender-남' : 'gender-여';
+
+                const totalHoursDisplay = (person.totalHours || 0).toFixed(1);
+                const estimatedSalaryDisplay = Math.round(person.estimatedSalary || 0).toLocaleString();
+
+                const row = tbody.insertRow();
+                row.setAttribute('data-id', person.id);
+
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${person.nickname}</td>
+                    <td>${countryBadge}</td>
+                    <td class="${genderClass}">${genderText}</td>
+                    <td class="data-number">${totalHoursDisplay} 시간</td>
+                    <td class="data-number">${estimatedSalaryDisplay} 원</td>
+                    <td><button type="button" class="table-action-btn" onclick="event.stopPropagation(); showAttendanceDetail(${person.id});">상세보기</button></td>
+                `;
+            });
+
+            currentFilteredData = data;
+        }
+
+        // ====================================================================
+        // IV. 모달 및 상세 내역 관리 (Details)
+        // ====================================================================
+
+        // 모달 표시/숨김 토글
+        function toggleModal(show) {
+            const modal = document.getElementById('attendanceDetailModal');
+            if (show) {
+                modal.style.display = 'flex';
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        // 상세 정보 모달 열기 (API 호출을 포함하도록 수정)
+        async function showAttendanceDetail(id) {
+            const person = currentFilteredData.find(p => p.id === id);
+            if (!person) return;
+
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const detailTableBody = document.getElementById('detailTableBody');
+
+            // 모달 제목 업데이트
+            document.getElementById('modalTitle').innerText = `${person.nickname} 님의 근무 상세 (${startDate} ~ ${endDate})`;
+            
+            // 로딩 상태 표시
+            detailTableBody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> 상세 내역 로드 중...</td></tr>`;
+            toggleModal(true); // 로딩 시 바로 모달 표시
+
+            // 1. API 호출
+            const details = await fetchAttendanceDetails(id, startDate, endDate);
+
+            // 2. 현재 상세 데이터 저장 (엑셀 다운로드용)
+            lastSelectedWorkerDetails = details;
+
+            // 3. 주간 근무 상세 테이블 렌더링
+            renderDetailTable(details);
+        }
+
+        // 주간 상세 테이블 렌더링
+        function renderDetailTable(details) {
+            const tbody = document.getElementById('detailTableBody');
+            tbody.innerHTML = '';
+
+            let totalHours = 0;
+            let totalSalary = 0;
+
+            if (details.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="color: var(--text-muted); text-align: center; padding: 20px;">해당 기간 동안 근무 내역이 없습니다.</td></tr>`;
+            } else {
+                details.forEach(detail => {
+                    const row = tbody.insertRow();
+                    
+                    // DTO에서 받은 값은 이미 Number(hours) 또는 BigDecimal(pay) 형식입니다.
+                    const hours = detail.hours || 0;
+                    const dailyPay = detail.dailyPay || 0; // dailyPay는 hours * unitPay로 계산되어 온다고 가정
+
+                    totalHours += hours;
+                    totalSalary += dailyPay;
+
+                    row.innerHTML = `
+                        <td>${detail.date}</td>
+                        <td>${detail.task}</td>
+                        <td>${detail.client}</td>
+                        <td>${detail.start}</td>
+                        <td>${detail.end}</td>
+                        <td>${hours.toFixed(1)}</td>
+                        <td>${Number(detail.unitPay).toLocaleString()} 원</td>
+                        <td>${Math.round(dailyPay).toLocaleString()} 원</td>
+                    `;
+                });
+            }
+
+            // 푸터 합계 업데이트
+            document.getElementById('detailTotalHours').innerText = `${totalHours.toFixed(1)} 시간`;
+            // 총 급여는 소수점 반올림 후 표시
+            document.getElementById('detailTotalSalary').innerText = `${Math.round(totalSalary).toLocaleString()} 원`;
+        }
+
+
+        // ====================================================================
+        // V. Excel 다운로드 함수 (기존 로직 유지)
+        // ====================================================================
+
+        // 1. 전체 목록 다운로드 (상단 버튼)
+        function exportToExcel() {
+            if (currentFilteredData.length === 0) {
+                alert('다운로드할 데이터가 없습니다.');
+                return;
+            }
+
+            const header = [
+                "번호", "닉네임", "국가", "성별", "총 근무 시간 (시간)", "총 급여 (원)"
+            ];
+
+            const data = currentFilteredData.map((person, index) => [
+                index + 1,
+                person.nickname,
+                person.country,
+                person.gender,
+                (person.totalHours || 0).toFixed(1),
+                Math.round(person.estimatedSalary || 0)
+            ]);
+
+            const ws = XLSX.utils.aoa_to_sheet([header, ...data]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "근태목록");
+
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const filename = `근태관리_목록_${startDate}_to_${endDate}.xlsx`;
+
+            XLSX.writeFile(wb, filename);
+
+            alert('근태 목록 Excel 파일 다운로드를 시작합니다.');
+        }
+
+        // 2. 주간 상세 내역 다운로드 (모달 하단 버튼/합계 클릭)
+        function downloadWeeklyExcel() {
+            const workerName = document.getElementById('modalTitle').innerText.split(' 님의')[0];
+            const periodMatch = document.getElementById('modalTitle').innerText.match(/\((.*?)\)/);
+            const period = periodMatch ? periodMatch[1] : '기간미정';
+
+            if (lastSelectedWorkerDetails.length === 0) {
+                alert('다운로드할 주간 근무 내역이 없습니다.');
+                return;
+            }
+
+            const exportData = lastSelectedWorkerDetails.map(d => ({
+                '날짜': d.date,
+                '작업명': d.task,
+                '고객사': d.client,
+                '시작 시간': d.start,
+                '종료 시간': d.end,
+                '총 시간': (d.hours || 0).toFixed(1),
+                '일당 (단가)': d.unitPay,
+                '일 급여': Math.round(d.dailyPay || 0)
+            }));
+
+            // 합계 행 추가
+            exportData.push({}); // 빈 줄
+            exportData.push({
+                '날짜': '주간 합계',
+                '총 시간': document.getElementById('detailTotalHours').innerText.replace(' 시간', ''),
+                '일 급여': document.getElementById('detailTotalSalary').innerText.replace(' 원', '').replace(/,/g, '')
+            });
+
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(exportData);
+
+            XLSX.utils.book_append_sheet(wb, ws, `${workerName} 주간 상세`);
+
+            XLSX.writeFile(wb, `${workerName}_주간근태상세_${period}.xlsx`);
+
+            alert(`${workerName} 님의 주간 근무 내역 엑셀 다운로드를 시작합니다.`);
+        }
+
+        // ========================================================
+        // 필터 저장/불러오기 기능
+        // ========================================================
+        let savedFilters = [];
+
+        async function loadSavedFilters() {
+            try {
+                const response = await fetch('/api/filters?filterType=ATTENDANCE');
+                if (response.ok) {
+                    savedFilters = await response.json();
+                    renderSavedFilterOptions();
+                }
+            } catch (error) {
+                console.error('Failed to load saved filters:', error);
+            }
+        }
+
+        function renderSavedFilterOptions() {
+            const select = document.getElementById('savedFilterSelect');
+            select.innerHTML = '<option value="">저장된 필터</option>';
+            savedFilters.forEach(filter => {
+                const option = document.createElement('option');
+                option.value = filter.id;
+                option.textContent = filter.filterName;
+                select.appendChild(option);
+            });
+        }
+
+        async function saveCurrentFilter() {
+            const filterName = prompt('필터 이름을 입력하세요:');
+            if (!filterName || filterName.trim() === '') return;
+
+            const filterData = {
+                searchName: document.getElementById('searchName').value,
+                searchCountry: document.getElementById('searchCountry').value,
+                searchGender: document.getElementById('searchGender').value,
+                searchAddress: document.getElementById('searchAddress').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value
+            };
+
+            try {
+                const response = await fetch('/api/filters', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filterName: filterName.trim(),
+                        filterType: 'ATTENDANCE',
+                        filterJson: JSON.stringify(filterData)
+                    })
+                });
+
+                if (response.ok) {
+                    alert('필터가 저장되었습니다.');
+                    loadSavedFilters();
+                } else {
+                    alert('필터 저장에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('Failed to save filter:', error);
+                alert('필터 저장에 실패했습니다.');
+            }
+        }
+
+        function loadSavedFilter() {
+            const select = document.getElementById('savedFilterSelect');
+            const filterId = select.value;
+            if (!filterId) return;
+
+            const filter = savedFilters.find(f => f.id == filterId);
+            if (!filter) return;
+
+            try {
+                const filterData = JSON.parse(filter.filterJson);
+                document.getElementById('searchName').value = filterData.searchName || '';
+                document.getElementById('searchCountry').value = filterData.searchCountry || '';
+                document.getElementById('searchGender').value = filterData.searchGender || '';
+                document.getElementById('searchAddress').value = filterData.searchAddress || '';
+                document.getElementById('startDate').value = filterData.startDate || '';
+                document.getElementById('endDate').value = filterData.endDate || '';
+                filterTable();
+            } catch (error) {
+                console.error('Failed to apply filter:', error);
+            }
+        }
+
+        async function deleteCurrentFilter() {
+            const select = document.getElementById('savedFilterSelect');
+            const filterId = select.value;
+            if (!filterId) {
+                alert('삭제할 필터를 선택하세요.');
+                return;
+            }
+
+            if (!confirm('선택한 필터를 삭제하시겠습니까?')) return;
+
+            try {
+                const response = await fetch('/api/filters/' + filterId, { method: 'DELETE' });
+                if (response.ok) {
+                    alert('필터가 삭제되었습니다.');
+                    loadSavedFilters();
+                } else {
+                    alert('필터 삭제에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('Failed to delete filter:', error);
+                alert('필터 삭제에 실패했습니다.');
+            }
+        }
+
+        // 페이지 로드 시 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedFilters();
+        });
+
+    </script>
+</body>
+
+</html>
